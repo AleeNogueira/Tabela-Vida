@@ -1,0 +1,394 @@
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">TV</span>
+      <span>
+        <strong>Tabela de Vida</strong>
+        <small>Ecologia agrícola</small>
+      </span>
+    </div>
+
+    <div class="sidebar-section-label">CENÁRIOS</div>
+    <nav class="sidebar-nav" aria-label="Navegação principal">
+      <span class="nav-item active" aria-current="page">
+        <span class="nav-index">00</span>
+        <span>Central de Cenários</span>
+      </span>
+    </nav>
+
+    <div class="sidebar-section-label workflow-label">ETAPAS DA ANÁLISE</div>
+    <div class="workflow-list" aria-label="Etapas da análise">
+      <span class="workflow-item"><span>01</span> Coleta &amp; Amostras</span>
+      <span class="workflow-item"><span>02</span> Tabela de Vida</span>
+      <span class="workflow-item"><span>03</span> Matriz de Mortalidade</span>
+      <span class="workflow-item"><span>04</span> Fator-chave &amp; Diagnóstico</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="footer-mark" aria-hidden="true">⌖</span>
+      <span>
+        <strong>Análise ecológica</strong>
+        <small>Controle seletivo e preciso</small>
+      </span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Sistema de Tabela de Vida</span>
+        <span aria-hidden="true">/</span>
+        <strong>Central de Cenários</strong>
+      </div>
+      <span class="topbar-label">Marchas analíticas dos agrônomos</span>
+    </header>
+
+    <section class="content">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">VISÃO GERAL</span>
+          <h1>Cenários Analíticos</h1>
+          <p>Gerencie, compare e retome suas configurações de análise ecológica.</p>
+        </div>
+      </div>
+
+      <div class="scenario-toolbar">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            aria-label="Buscar cenário, agrônomo, cultura, praga ou observações"
+            placeholder="Buscar cenário, agrônomo, cultura, praga ou observações"
+            [value]="busca()"
+            (input)="atualizarBusca($event)"
+          />
+        </label>
+        <div class="scenario-toolbar-actions">
+          <span class="scenario-count">
+            {{ cenariosVisiveis().length }}
+            {{ cenariosVisiveis().length === 1 ? 'cenário' : 'cenários' }}
+          </span>
+          <button type="button" class="toolbar-action" (click)="expandirTodos()" [disabled]="cenariosVisiveis().length === 0">
+            Expandir Todos
+          </button>
+          <button type="button" class="toolbar-action" (click)="recolherTodos()" [disabled]="cenariosExpandidos().size === 0">
+            Recolher Todos
+          </button>
+          <button type="button" class="toolbar-action new-scenario-toolbar" (click)="novoCenario.emit()">
+            + Novo Cenário Analítico
+          </button>
+        </div>
+      </div>
+
+      @if (mensagem(); as texto) {
+        <p class="action-message" role="status">{{ texto }}</p>
+      }
+
+      @if (cenariosVisiveis().length === 0) {
+        @if (carregando()) {
+          <section class="empty-state" aria-live="polite">
+            <h2>Carregando cenários</h2>
+            <p>Consultando cenários cadastrados no servidor…</p>
+          </section>
+        } @else {
+          <section class="empty-state">
+            <span class="empty-icon" aria-hidden="true">⌖</span>
+            @if (cenarios().length === 0) {
+              <h2>Nenhum cenário cadastrado</h2>
+              <p>Crie um cenário analítico para organizar uma nova marcha de campo.</p>
+              <button type="button" (click)="novoCenario.emit()">Criar primeiro cenário</button>
+            } @else {
+              <h2>Nenhum cenário encontrado</h2>
+              <p>Revise o termo de busca ou limpe o campo para ver todos os cenários.</p>
+            }
+          </section>
+        }
+      } @else {
+        <section class="scenario-list" aria-label="Cenários analíticos">
+          @for (cenario of cenariosVisiveis(); track cenario.id) {
+            <article class="scenario-entry">
+              <div class="scenario-line">
+                <button
+                  class="scenario-summary"
+                  type="button"
+                  [attr.aria-expanded]="estaExpandido(cenario.id)"
+                  [attr.aria-controls]="'detalhes-' + cenario.id"
+                  (click)="alternarExpansao(cenario.id)"
+                >
+                  <span class="expand-arrow" aria-hidden="true">
+                    {{ estaExpandido(cenario.id) ? '⌄' : '›' }}
+                  </span>
+                  @if (cenario.ativo) {
+                    <span class="active-pill">ATIVO</span>
+                  }
+                  <strong class="scenario-name" [title]="cenario.nomeCenario">
+                    {{ cenario.nomeCenario }}
+                  </strong>
+                  <span class="scenario-author">{{ cenario.criadoPor }}</span>
+                  <span class="scenario-crop">{{ cenario.cultura.nomeComum }}</span>
+                  <span class="scenario-pest">{{ cenario.praga.nomeVulgar }}</span>
+                  <span class="scenario-sizing">{{ cenario.quantidadeTalhoes }} T</span>
+                  <span class="scenario-sizing">{{ cenario.amostrasPorTalhao }} A/T</span>
+                  <time class="scenario-date" [attr.datetime]="cenario.criadoEm">
+                    {{ formatarData(cenario.criadoEm) }}
+                  </time>
+                </button>
+                <button
+                  class="open-collection-button"
+                  type="button"
+                  (click)="emitirAcao('abrir-coleta', cenario)"
+                >
+                  Abrir Coleta <span aria-hidden="true">→</span>
+                </button>
+              </div>
+
+              @if (estaExpandido(cenario.id)) {
+                <section
+                  class="scenario-details"
+                  [id]="'detalhes-' + cenario.id"
+                  [attr.aria-label]="'Detalhes de ' + cenario.nomeCenario"
+                >
+                  <div class="metadata-grid">
+                    <div class="metadata-card">
+                      <span>RESPONSÁVEL</span>
+                      <strong>{{ cenario.criadoPor }}</strong>
+                    </div>
+                    <div class="metadata-card">
+                      <span>CULTURA</span>
+                      <strong>{{ cenario.cultura.nomeComum }}</strong>
+                      <small>{{ cenario.cultura.nomeCientifico }} · {{ cenario.cultura.familiaBotanica }}</small>
+                    </div>
+                    <div class="metadata-card">
+                      <span>PRAGA-ALVO</span>
+                      <strong>{{ cenario.praga.nomeVulgar }}</strong>
+                      <small>{{ cenario.praga.nomeCientifico }} · {{ cenario.praga.ordemTaxonomica }}</small>
+                    </div>
+                    <div class="metadata-card">
+                      <span>DIMENSIONAMENTO</span>
+                      <strong>{{ cenario.quantidadeTalhoes }} talhões × {{ cenario.amostrasPorTalhao }} amostras</strong>
+                      <small>{{ cenario.quantidadeFases }} fases · {{ cenario.totalPontosGeorreferenciados }} pontos</small>
+                    </div>
+                    <div class="metadata-card">
+                      <span>CRIADO EM</span>
+                      <strong>{{ formatarData(cenario.criadoEm) }}</strong>
+                    </div>
+                    <div class="metadata-card">
+                      <span>INICIALIZAÇÃO</span>
+                      <strong>
+                        {{ cenario.modoInicio === 'experimental' ? 'Dados experimentais' : 'Planilha zerada' }}
+                      </strong>
+                      <small>{{ cenario.totalCelulasContagem }} células previstas</small>
+                    </div>
+                    <div class="metadata-card observations-card">
+                      <span>OBSERVAÇÕES</span>
+                      <strong>{{ cenario.observacoes || 'Sem observações' }}</strong>
+                    </div>
+                  </div>
+
+                  @if (cenarioEditandoId() === cenario.id) {
+                    <form class="scenario-edit-form" (submit)="submeterEdicao($event, cenario)">
+                      <div class="edit-form-heading">
+                        <div>
+                          <span class="panel-kicker">CONFIGURAÇÃO</span>
+                          <h2>Editar dados do cenário</h2>
+                        </div>
+                      </div>
+                      <label>
+                        Nome da marcha analítica
+                        <input
+                          type="text"
+                          required
+                          [value]="formularioEdicao().nomeCenario"
+                          (input)="atualizarCampoEdicao('nomeCenario', $event)"
+                        />
+                      </label>
+                      <label>
+                        Responsável técnico
+                        <input
+                          type="text"
+                          required
+                          [value]="formularioEdicao().criadoPor"
+                          (input)="atualizarCampoEdicao('criadoPor', $event)"
+                        />
+                      </label>
+                      <label>
+                        Data e hora de criação
+                        <input
+                          type="datetime-local"
+                          required
+                          [value]="formularioEdicao().criadoEm"
+                          (input)="atualizarCampoEdicao('criadoEm', $event)"
+                        />
+                      </label>
+                      <label class="observations-field">
+                        Observações
+                        <textarea
+                          rows="3"
+                          [value]="formularioEdicao().observacoes"
+                          (input)="atualizarCampoEdicao('observacoes', $event)"
+                        ></textarea>
+                      </label>
+                      @if (erroValidacaoEdicao(); as erro) {
+                        <p class="edit-error" role="alert">{{ erro }}</p>
+                      }
+                      <div class="edit-form-actions">
+                        <button
+                          type="button"
+                          (click)="cancelarEdicao()"
+                          [disabled]="cenarioPendente() === cenario.id"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          class="save-edit-button"
+                          [disabled]="cenarioPendente() === cenario.id"
+                        >
+                          {{ cenarioPendente() === cenario.id ? 'Salvando…' : 'Salvar alterações' }}
+                        </button>
+                      </div>
+                    </form>
+                  }
+
+                  <div class="details-grid">
+                    <section
+                      class="detail-panel lx-panel"
+                      [attr.aria-labelledby]="'lx-title-' + cenario.id"
+                    >
+                      <div class="panel-heading">
+                        <div>
+                          <span class="panel-kicker">INDIVÍDUOS VIVOS</span>
+                          <h2 [id]="'lx-title-' + cenario.id">Prévia de Lx por Talhão e Fase</h2>
+                        </div>
+                        <span class="panel-formula">Lx</span>
+                      </div>
+                      @if (cenario.registrosLx.length === 0) {
+                        <p class="data-unavailable">
+                          Ainda não há contagens de campo para exibir. Os valores Lx aparecerão após o registro das amostras.
+                        </p>
+                      } @else if (diagnosticos().get(cenario.id); as analise) {
+                        <div class="lx-table-scroll">
+                          <table class="lx-table">
+                            <thead>
+                              <tr>
+                                <th scope="col">Talhão</th>
+                                @for (fase of cenario.praga.fasesCicloVida; track $index) {
+                                  <th scope="col">{{ fase }}</th>
+                                }
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (linha of analise.linhasLx; track linha.talhao) {
+                                <tr>
+                                  <th scope="row">T{{ linha.talhao }}</th>
+                                  @for (valor of linha.valores; track $index) {
+                                    <td>{{ formatarNumero(valor) }}</td>
+                                  }
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    </section>
+
+                    <section
+                      class="detail-panel diagnosis-panel"
+                      [attr.aria-labelledby]="'diagnosis-title-' + cenario.id"
+                    >
+                      <div class="panel-heading">
+                        <div>
+                          <span class="panel-kicker">PODOLER &amp; ROGERS</span>
+                          <h2 [id]="'diagnosis-title-' + cenario.id">Estágio Crítico</h2>
+                        </div>
+                        <span class="diagnosis-mark" aria-hidden="true">↗</span>
+                      </div>
+                      @if (diagnosticos().get(cenario.id); as analise) {
+                        @if (analise.estado === 'calculado' && analise.estagioCritico) {
+                          <div class="critical-result">
+                            <span>MAIOR MIₓ POSITIVA</span>
+                            <strong>{{ analise.estagioCritico.fase }} → {{ analise.estagioCritico.proximaFase }}</strong>
+                            <p>
+                              MIₓ total: {{ formatarNumero(analise.estagioCritico.mi, 2) }}
+                              indivíduos · {{ formatarNumero(analise.estagioCritico.percentualMi, 2) }}% de L₀
+                            </p>
+                          </div>
+                          <div class="diagnostic-totals">
+                            <span>K total (soma dos talhões)</span>
+                            <strong>{{ formatarNumero(analise.kTotal, 4) }}</strong>
+                          </div>
+                          <div class="mortality-table-scroll">
+                            <table class="mortality-table">
+                              <thead>
+                                <tr>
+                                  <th scope="col">Transição</th>
+                                  <th scope="col">Σ MIₓ</th>
+                                  <th scope="col">% MIₓ</th>
+                                  <th scope="col">Σ kₓ</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @for (estagio of analise.mortalidadePorEstagio; track $index) {
+                                  <tr [class.critical-row]="estagio === analise.estagioCritico">
+                                    <th scope="row">{{ estagio.fase }} → {{ estagio.proximaFase }}</th>
+                                    <td>{{ formatarNumero(estagio.mi, 2) }}</td>
+                                    <td>{{ formatarNumero(estagio.percentualMi, 2) }}%</td>
+                                    <td>{{ formatarNumero(estagio.kx, 4) }}</td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        } @else {
+                          <p class="data-unavailable">
+                            {{ analise.motivo }}
+                          </p>
+                        }
+                      }
+                    </section>
+                  </div>
+
+                  <div class="analysis-note">
+                    Diagnóstico calculado por talhão; o estágio crítico do cenário é a transição com maior MIₓ positiva somada entre os talhões.
+                  </div>
+
+                  <div class="scenario-actions" aria-label="Ações do cenário">
+                    <button
+                      type="button"
+                      (click)="cenarioEditandoId() === cenario.id ? cancelarEdicao() : iniciarEdicao(cenario)"
+                      [disabled]="cenarioPendente() === cenario.id"
+                    >
+                      {{ cenarioEditandoId() === cenario.id ? 'Fechar edição' : 'Editar Dados do Cenário' }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="emitirAcao('duplicar', cenario)"
+                      [disabled]="cenarioPendente() === cenario.id"
+                    >
+                      {{ cenarioPendente() === cenario.id ? 'Processando…' : 'Duplicar Cenário' }}
+                    </button>
+                    <button
+                      class="delete-action"
+                      type="button"
+                      (click)="emitirAcao('excluir', cenario)"
+                      [disabled]="cenarioPendente() === cenario.id"
+                    >
+                      Excluir
+                    </button>
+                    <button
+                      class="open-collection-button"
+                      type="button"
+                      (click)="emitirAcao('abrir-coleta', cenario)"
+                    >
+                      Abrir Coleta deste Cenário <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </section>
+              }
+            </article>
+          }
+        </section>
+      }
+    </section>
+  </main>
+</div>
