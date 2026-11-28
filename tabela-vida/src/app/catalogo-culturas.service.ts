@@ -26,6 +26,15 @@ export interface PragaAgricola {
   imagemUrl: string | null;
 }
 
+export interface AreaUniRV {
+  id: string;
+  nomeEstacao: string;
+  localizacao: string;
+  latitude: number;
+  longitude: number;
+  hectares: number | null;
+}
+
 export interface CenarioSelecionado {
   cultura: CulturaAgricola;
   praga: PragaAgricola;
@@ -55,5 +64,9 @@ export class CatalogoCulturasService {
   listarPragasDaCultura(idCultura: number | string): Observable<PragaAgricola[]> {
     const id = encodeURIComponent(idCultura);
     return this.http.get<PragaAgricola[]>(`/api/catalogo/culturas/${id}/pragas`);
+  }
+
+  listarAreasUnirv(): Observable<AreaUniRV[]> {
+    return this.http.get<AreaUniRV[]>('/api/catalogo/areas-unirv');
   }
 }

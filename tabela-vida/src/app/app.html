@@ -1,13 +1,24 @@
-<app-cenarios-analiticos-component
-  [cenarios]="cenarios()"
-  [mensagem]="mensagemAcao()"
-  [carregando]="carregandoCenarios()"
-  [cenarioPendente]="cenarioPendente()"
-  [edicaoSalva]="edicaoSalva()"
-  (novoCenario)="abrirAssistente()"
-  (acaoCenario)="tratarAcao($event)"
-  (salvarEdicao)="salvarEdicao($event)"
-/>
+@if (cenarioColeta(); as cenario) {
+  @if (dadosColeta(); as coleta) {
+    <app-coleta-dados-component
+      [cenario]="cenario"
+      [coleta]="coleta"
+      (voltar)="voltarDaColeta()"
+      (dadosSalvos)="atualizarColetaSalva($event)"
+    />
+  }
+} @else {
+  <app-cenarios-analiticos-component
+    [cenarios]="cenarios()"
+    [mensagem]="mensagemAcao()"
+    [carregando]="carregandoCenarios()"
+    [cenarioPendente]="cenarioPendente()"
+    [edicaoSalva]="edicaoSalva()"
+    (novoCenario)="abrirAssistente()"
+    (acaoCenario)="tratarAcao($event)"
+    (salvarEdicao)="salvarEdicao($event)"
+  />
+}
 
 @if (assistenteAberto()) {
   <app-tela-inicial-selecao-component

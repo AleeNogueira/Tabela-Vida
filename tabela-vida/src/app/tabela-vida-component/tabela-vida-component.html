@@ -1,0 +1,109 @@
+<section class="life-table-page" aria-labelledby="life-table-title">
+  <header class="life-table-heading">
+    <div>
+      <span class="eyebrow">ABA 2 · INDICADORES DEMOGRÁFICOS</span>
+      <h2 id="life-table-title">Tabela de Vida Ecológica por Talhão</h2>
+      <p>Indicadores calculados a partir das contagens salvas na coleta.</p>
+    </div>
+    <label class="convention-picker">
+      <span>Convenção de 100rₓ</span>
+      <select [value]="convencao()" (change)="definirConvencao($event)">
+        <option value="ecologica">Padrão Ecológico</option>
+        <option value="planilha">Planilha encadeada</option>
+      </select>
+    </label>
+  </header>
+
+  @if (coleta(); as coletaAtual) {
+    <nav class="life-field-tabs" aria-label="Selecionar talhão para tabela de vida">
+      @for (talhao of coletaAtual.talhoes; track talhao.numero) {
+        <button
+          type="button"
+          [class.selected]="talhaoAtual()?.numero === talhao.numero"
+          [attr.aria-pressed]="talhaoAtual()?.numero === talhao.numero"
+          (click)="selecionarTalhao(talhao.numero)"
+        >
+          Talhão {{ talhao.numero }}
+        </button>
+      }
+    </nav>
+  }
+
+  @if (talhaoAtual(); as talhao) {
+    @if (tabela(); as resultado) {
+      @if (resultado.incompleta) {
+        <p class="incomplete-message" role="status">
+          Há contagens vazias no Talhão {{ talhao.numero }}. As taxas e os totais dependentes dos dados incompletos são exibidos como —.
+        </p>
+      }
+
+      <div class="summary-cards" aria-label="Resumo da tabela de vida">
+        <article class="summary-card"><span>População inicial · L₀</span><strong>{{ resultado.l0 === null ? '—' : (resultado.l0 | number) }}</strong></article>
+        <article class="summary-card"><span>Sobreviventes adultos</span><strong>{{ resultado.sobreviventesAdultos === null ? '—' : (resultado.sobreviventesAdultos | number) }}</strong></article>
+        <article class="summary-card"><span>Indivíduos mortos · Σdₓ</span><strong>{{ resultado.totalMortes === null ? '—' : (resultado.totalMortes | number) }}</strong></article>
+        <article class="summary-card"><span>Mortalidade logarítmica · K total</span><strong>{{ formatar(resultado.kTotal, 4) }}</strong></article>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="life-table">
+            <thead>
+              <tr>
+                <th scope="col">Estágio · x</th>
+                <th scope="col">Lₓ</th>
+                <th scope="col">dₓ</th>
+                <th scope="col">lₓ (%)</th>
+                <th scope="col">100qₓ</th>
+                <th scope="col">100rₓ</th>
+                <th scope="col">Sₓ (%)</th>
+                <th scope="col">kₓ</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of resultado.linhas; track linha.fase) {
+                <tr>
+                  <th scope="row">
+                    {{ linha.fase }}
+                    @if (ehMaiorK(linha.kx)) { <span class="major-k-badge">Maior k</span> }
+                  </th>
+                  <td>{{ linha.lx === null ? '—' : (linha.lx | number) }}</td>
+                  <td>{{ linha.dx === null ? '—' : (linha.dx | number) }}</td>
+                  <td>{{ formatar(linha.lxPercentual) }}</td>
+                  <td>
+                    @if (linha.qxPercentual !== null) {
+                      <span class="rate-cell">
+                        <span class="rate-track" aria-hidden="true"><span class="rate-bar" [style.width.%]="larguraBarra(linha.qxPercentual)"></span></span>
+                        <span>{{ formatar(linha.qxPercentual) }}%</span>
+                      </span>
+                    } @else { — }
+                  </td>
+                  <td>{{ linha.rxPercentual === null ? '—' : (formatar(linha.rxPercentual) + '%') }}</td>
+                  <td>{{ linha.sxPercentual === null ? '—' : (formatar(linha.sxPercentual) + '%') }}</td>
+                  <td>{{ formatar(linha.kx, 4) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">A última fase não possui transição seguinte; dₓ, 100qₓ, 100rₓ, Sₓ e kₓ não são definidos para ela.</p>
+      </div>
+
+      <details class="formula-card">
+        <summary>Memorial de fórmulas</summary>
+        <div class="formula-grid">
+          <p><strong>Lₓ</strong><span>Soma dos indivíduos contados em todos os pontos amostrais na fase x.</span></p>
+          <p><strong>dₓ</strong><span>Lₓ − Lₓ₊₁, indivíduos que não sobreviveram até a fase seguinte.</span></p>
+          <p><strong>lₓ</strong><span>100 × Lₓ / L₀, sobrevivência acumulada em relação à população inicial.</span></p>
+          <p><strong>100qₓ</strong><span>100 × dₓ / Lₓ, mortalidade aparente na transição.</span></p>
+          <p><strong>100rₓ ecológico</strong><span>100 × dₓ / L₀.</span></p>
+          <p><strong>100rₓ encadeado</strong><span>100qₓ × (lₓ / 100), mortalidade aparente ponderada pela sobrevivência acumulada.</span></p>
+          <p><strong>Sₓ</strong><span>100 × Lₓ₊₁ / Lₓ, sobrevivência na transição.</span></p>
+          <p><strong>kₓ</strong><span>log₁₀(Lₓ) − log₁₀(Lₓ₊₁); K total = Σkₓ.</span></p>
+        </div>
+        <p class="convention-note">Com Lₓ observados, as duas convenções de 100rₓ são algebricamente equivalentes; a seleção explicita a forma de cálculo usada.</p>
+      </details>
+    }
+  } @else {
+    <p class="incomplete-message" role="status">Este cenário ainda não possui talhões para calcular a tabela de vida.</p>
+  }
+</section>

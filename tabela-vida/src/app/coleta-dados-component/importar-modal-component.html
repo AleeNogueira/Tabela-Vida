@@ -1,0 +1,65 @@
+<div class="import-overlay" (click)="fechar.emit()">
+  <section
+    class="import-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="import-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="dialog-heading">
+      <div>
+        <span class="eyebrow">IMPORTAÇÃO DE DADOS</span>
+        <h2 id="import-title">Importar matriz de contagens</h2>
+        <p>Cole células copiadas do Excel, LibreOffice Calc ou Google Sheets.</p>
+      </div>
+      <button type="button" class="close-button" aria-label="Fechar importação" (click)="fechar.emit()">×</button>
+    </header>
+
+    <form (submit)="submeter($event)">
+      <label class="field-label" for="import-mode">Modo de operação</label>
+      <select id="import-mode" [value]="modo()" (change)="definirModo($event)">
+        <option value="substituir">Substituir todos os talhões</option>
+        <option value="adicionar">Adicionar como novos talhões</option>
+        <option value="talhao">Importar em um talhão específico</option>
+      </select>
+
+      @if (modo() === 'talhao') {
+        <label class="field-label" for="target-field">Talhão de destino</label>
+        <select id="target-field" [value]="talhaoNumero() ?? ''" (change)="definirTalhao($event)">
+          <option value="" disabled>Selecione um talhão</option>
+          @for (talhao of coleta().talhoes; track talhao.numero) {
+            <option [value]="talhao.numero">Talhão {{ talhao.numero }}</option>
+          }
+        </select>
+      }
+
+      <div class="paste-heading">
+        <label class="field-label" for="matrix-text">Dados da planilha</label>
+        <button type="button" class="example-button" (click)="preencherExemplo()">Preencher Exemplo de Teste</button>
+      </div>
+      <textarea
+        id="matrix-text"
+        rows="11"
+        spellcheck="false"
+        placeholder="Fase&#9;A1&#9;A2&#10;Ovo&#9;18&#9;14&#10;Ninfa 1&#9;12&#9;9"
+        [value]="texto()"
+        (input)="definirTexto($event)"
+      ></textarea>
+      <p class="format-hint">
+        Use uma fase por linha e uma amostra por coluna. Aceita TAB, ponto e vírgula, vírgula ou espaços;
+        separe talhões por linha em branco ou use <code># Talhão 2</code>. Células vazias serão importadas como não preenchidas.
+      </p>
+
+      @if (erro(); as mensagem) {
+        <p class="import-error" role="alert">{{ mensagem }}</p>
+      }
+
+      <footer class="dialog-actions">
+        <button type="button" class="cancel-button" [disabled]="importando()" (click)="fechar.emit()">Cancelar</button>
+        <button type="submit" class="confirm-button" [disabled]="importando() || !texto().trim()">
+          {{ importando() ? 'Sincronizando…' : 'Importar e sincronizar' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>

@@ -107,7 +107,7 @@
         <section class="scenario-list" aria-label="Cenários analíticos">
           @for (cenario of cenariosVisiveis(); track cenario.id) {
             <article class="scenario-entry">
-              <div class="scenario-line">
+              <div class="scenario-line" role="group" tabindex="0" aria-label="Resumo dos dados do cenário. Use a rolagem horizontal para ver todos os campos.">
                 <button
                   class="scenario-summary"
                   type="button"
@@ -119,16 +119,18 @@
                     {{ estaExpandido(cenario.id) ? '⌄' : '›' }}
                   </span>
                   @if (cenario.ativo) {
-                    <span class="active-pill">ATIVO</span>
+                    <span class="active-pill-slot"><span class="active-pill">ATIVO</span></span>
+                  } @else {
+                    <span class="active-pill-slot" aria-hidden="true"></span>
                   }
                   <strong class="scenario-name" [title]="cenario.nomeCenario">
                     {{ cenario.nomeCenario }}
                   </strong>
-                  <span class="scenario-author">{{ cenario.criadoPor }}</span>
-                  <span class="scenario-crop">{{ cenario.cultura.nomeComum }}</span>
-                  <span class="scenario-pest">{{ cenario.praga.nomeVulgar }}</span>
-                  <span class="scenario-sizing">{{ cenario.quantidadeTalhoes }} T</span>
-                  <span class="scenario-sizing">{{ cenario.amostrasPorTalhao }} A/T</span>
+                  <span class="scenario-author" [title]="'Criado por ' + cenario.criadoPor">Criado por {{ cenario.criadoPor }}</span>
+                  <span class="scenario-crop" [title]="'Cultura: ' + cenario.cultura.nomeComum">{{ cenario.cultura.nomeComum }}</span>
+                  <span class="scenario-pest" [title]="'Praga: ' + cenario.praga.nomeVulgar">{{ cenario.praga.nomeVulgar }}</span>
+                  <span class="scenario-sizing" [title]="cenario.quantidadeTalhoes + ' talhões'">{{ cenario.quantidadeTalhoes }} talhões</span>
+                  <span class="scenario-sizing" [title]="cenario.amostrasPorTalhao + ' amostras por talhão'">{{ cenario.amostrasPorTalhao }} amostras/T</span>
                   <time class="scenario-date" [attr.datetime]="cenario.criadoEm">
                     {{ formatarData(cenario.criadoEm) }}
                   </time>

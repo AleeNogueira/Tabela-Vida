@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import type { CenarioAnalitico, EdicaoCenarioAnalitico } from './cenarios-analiticos.model';
+import type { ConfiguracaoCenarioAnalitico } from '../catalogo-culturas.service';
+import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model';
+import type { MeanLifeTableResponse } from '../tabela-vida-component/life-table.math';
 
 @Injectable({ providedIn: 'root' })
 export class CenariosAnaliticosService {
@@ -9,6 +12,35 @@ export class CenariosAnaliticosService {
 
   listar(): Observable<CenarioAnalitico[]> {
     return this.http.get<CenarioAnalitico[]>('/api/cenarios');
+  }
+
+  criar(configuracao: ConfiguracaoCenarioAnalitico): Observable<CenarioAnalitico> {
+    return this.http.post<CenarioAnalitico>('/api/cenarios', {
+      ...configuracao,
+      culturaId: configuracao.cultura.id,
+      pragaId: configuracao.praga.id,
+    });
+  }
+
+  ativar(id: string): Observable<CenarioAnalitico> {
+    return this.http.post<CenarioAnalitico>(`${this.urlCenario(id)}/ativar`, {});
+  }
+
+  obterColeta(id: string): Observable<ColetaCenario> {
+    return this.http.get<ColetaCenario>(`${this.urlCenario(id)}/coleta`);
+  }
+
+  obterTabelaMedia(id: string): Observable<MeanLifeTableResponse> {
+    return this.http.get<MeanLifeTableResponse>(`${this.urlCenario(id)}/coleta/tabela-media`);
+  }
+
+  salvarColeta(id: string, coleta: ColetaCenario): Observable<ColetaCenario> {
+    return this.http.put<ColetaCenario>(`${this.urlCenario(id)}/coleta`, coleta);
+  }
+
+  moverTalhao(id: string, talhaoNumero: number, latitude: number, longitude: number): Observable<ColetaCenario> {
+    const numero = encodeURIComponent(talhaoNumero);
+    return this.http.post<ColetaCenario>(`${this.urlCenario(id)}/talhoes/${numero}/mover-regiao`, { latitude, longitude });
   }
 
   atualizar(id: string, edicao: EdicaoCenarioAnalitico): Observable<CenarioAnalitico | null> {

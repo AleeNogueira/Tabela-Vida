@@ -35,13 +35,15 @@ export class CenariosAnaliticosComponent {
   });
   protected readonly erroValidacaoEdicao = signal<string | null>(null);
   protected readonly cenariosVisiveis = computed(() => {
-    const termo = this.busca().trim().toLocaleLowerCase('pt-BR');
+    const normalizar = (valor: string) =>
+      valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    const termo = normalizar(this.busca().trim());
     if (!termo) {
       return this.cenarios();
     }
 
     return this.cenarios().filter((cenario) =>
-      [
+      normalizar([
         cenario.nomeCenario,
         cenario.criadoPor,
         cenario.cultura.nomeComum,
@@ -51,8 +53,7 @@ export class CenariosAnaliticosComponent {
         cenario.praga.familiaTaxonomica,
         cenario.observacoes ?? '',
       ]
-        .join(' ')
-        .toLocaleLowerCase('pt-BR')
+        .join(' '))
         .includes(termo),
     );
   });

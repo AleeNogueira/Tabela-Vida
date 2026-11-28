@@ -1,0 +1,50 @@
+<section class="map-panel" aria-labelledby="map-title">
+  <div class="map-heading">
+    <div><span class="eyebrow">GEORREFERENCIAMENTO</span><h2 id="map-title">Áreas Experimentais UniRV</h2></div>
+    <div class="map-actions">
+      <button type="button" (click)="enquadrarTalhaoAtual()">Talhão selecionado</button>
+      <button type="button" (click)="enquadrarTodosTalhoes()">Todos os Talhões</button>
+      <button type="button" (click)="enquadrarAreas()">Ver 4 Áreas UniRV</button>
+      <div class="layer-switch" role="group" aria-label="Camada do mapa">
+        <button type="button" [class.active]="camadaMapa() === 'satelite'" (click)="alternarCamada('satelite')">Satélite</button>
+        <button type="button" [class.active]="camadaMapa() === 'ruas'" (click)="alternarCamada('ruas')">Ruas</button>
+      </div>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <p class="map-status" role="status">Carregando áreas experimentais…</p>
+  } @else if (erro(); as texto) {
+    <p class="map-error" role="alert">{{ texto }}</p>
+  } @else {
+    <div class="area-cards" aria-label="Áreas experimentais">
+      @for (area of areas(); track area.id) {
+        <article class="area-card" [class.area-selected]="areaAlocada(area.id)">
+          <button class="area-focus" type="button" (click)="focarArea(area)" [attr.aria-label]="'Focar no mapa: ' + area.nomeEstacao">
+            <strong>{{ area.nomeEstacao }}</strong>
+            <span>{{ area.localizacao }}</span>
+            <span class="area-stats">
+              @if (area.hectares !== null) { {{ area.hectares | number:'1.0-2' }} ha } @else { Área (ha) não cadastrada }
+              <b>{{ talhoesNaArea(area.id) }} talhões</b>
+            </span>
+          </button>
+          <button class="allocate-area" type="button" (click)="moverTalhaoAtualParaArea(area)" [disabled]="movendo()">
+            Mover Talhão {{ talhaoSelecionado() }} para cá
+          </button>
+        </article>
+      }
+    </div>
+    <div class="move-banner" [class.move-disabled]="!modoMover()" role="status">
+      <span class="move-indicator" aria-hidden="true"></span>
+      @if (movendo()) { Movendo o Talhão {{ talhaoSelecionado() }} e salvando as coordenadas… }
+      @else if (modoMover()) { Clique no mapa para mover o Talhão {{ talhaoSelecionado() }}. O centro e os pontos amostrais serão atualizados. }
+      @else { Modo de movimentação desligado. Clique no mapa para navegar sem mover o talhão. }
+      <button type="button" (click)="alternarModoMover()" [disabled]="movendo()">{{ modoMover() ? 'Desativar modo mover' : 'Ativar modo mover' }}</button>
+    </div>
+    @if (erroMovimento(); as erro) { <p class="map-error movement-error" role="alert">{{ erro }}</p> }
+    <div class="map-canvas-wrap" [class.mover-ativo]="modoMover()">
+      <div #mapContainer class="map-canvas" role="application" aria-label="Mapa interativo satelital das áreas experimentais UniRV e pontos de amostragem"></div>
+      <div class="map-legend"><span class="area-dot"></span> Áreas UniRV <span class="sample-dot"></span> Pontos amostrais <span class="selected-dot"></span> Talhão selecionado</div>
+    </div>
+  }
+</section>

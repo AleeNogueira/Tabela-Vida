@@ -1,0 +1,31 @@
+:host { display: block; }
+.mean-life-page { padding: .9rem 0 1.5rem; color: #303129; }
+.mean-heading { margin-bottom: .8rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, p { margin: 0; }
+h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+.mean-heading p { margin-top: .25rem; color: #77766c; font-size: .66rem; }
+.mean-warning { margin: .65rem 0; padding: .58rem .7rem; border: 1px solid #ead9bd; border-radius: .35rem; background: #fbf3e5; color: #795b2f; font-size: .62rem; line-height: 1.5; }
+.mean-table-card { margin-top: .7rem; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.mean-table-scroll { overflow-x: auto; }
+.mean-table { width: 100%; min-width: 70rem; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .59rem; text-align: right; }
+.mean-table th, .mean-table td { padding: .55rem .5rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.mean-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.mean-table thead th:first-child, .mean-table tbody th { text-align: left; }
+.mean-table tbody th { min-width: 8rem; color: #3c4034; font-weight: 650; }
+.mean-table tbody td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.mean-table .mi-value { background: #f5f2e9; color: #66512f; font-weight: 700; }
+.mean-table-note { padding: .55rem .65rem; color: #838176; font-size: .57rem; line-height: 1.5; }
+.executive-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: .75rem; }
+.executive-card { display: grid; align-content: start; gap: .4rem; min-height: 5.2rem; padding: .7rem .75rem; border: 1px solid #e2dfd5; border-radius: .42rem; background: #fbfaf6; }
+.executive-card span { color: #77766c; font-size: .57rem; }
+.executive-card strong { color: #3f5036; font-family: Georgia, serif; font-size: 1rem; font-weight: 650; }
+.executive-card small { color: #77766c; font-size: .55rem; }
+.mi-executive-card { border-color: #e5d8c2; background: #faf6ed; }
+.mi-executive-card strong { color: #805c2e; }
+.method-note { margin-top: .75rem; padding: .7rem .8rem; border-left: 3px solid #9a8056; border-radius: .25rem; background: #f5f2e9; }
+.method-note strong { color: #4d503f; font-size: .63rem; }
+.method-note p { margin-top: .32rem; color: #77766c; font-size: .59rem; line-height: 1.6; }
+@media (max-width: 760px) {
+  .executive-summary { grid-template-columns: 1fr; }
+}

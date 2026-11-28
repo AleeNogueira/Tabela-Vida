@@ -1,0 +1,137 @@
+<main class="collection-page">
+  <header class="collection-topbar">
+    <div>
+      <button class="back-button" type="button" (click)="sair()">← Central de Cenários</button>
+      <p class="eyebrow">CENÁRIO ANALÍTICO</p>
+      <h1>{{ cenario().nomeCenario }}</h1>
+      <p class="scenario-context">{{ cenario().cultura.nomeComum }} · {{ cenario().praga.nomeVulgar }} · {{ dados()?.talhoes?.length ?? 0 }} talhões</p>
+    </div>
+    <div class="save-tools">
+      <button class="import-button" type="button" (click)="abrirImportacao()" [disabled]="salvando()">Importar Planilha / TSV</button>
+      @if (alterado()) { <span class="unsaved-state">Alterações não salvas</span> }
+      @if (mensagem(); as texto) { <span class="save-message" role="status">{{ texto }}</span> }
+      <button class="save-button" type="button" (click)="salvar()" [disabled]="!alterado() || salvando()">{{ salvando() ? 'Salvando…' : 'Salvar coleta' }}</button>
+    </div>
+  </header>
+
+  @if (dados(); as coleta) {
+    <nav class="analysis-tabs" aria-label="Etapas da análise">
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'coleta'"
+        [attr.aria-current]="abaAtiva() === 'coleta' ? 'page' : null"
+        (click)="selecionarAba('coleta')"
+      >01 · Coleta &amp; Amostras</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'tabela-vida'"
+        [attr.aria-current]="abaAtiva() === 'tabela-vida' ? 'page' : null"
+        (click)="selecionarAba('tabela-vida')"
+      >02 · Tabela de Vida por Talhão</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'tabela-media'"
+        [attr.aria-current]="abaAtiva() === 'tabela-media' ? 'page' : null"
+        (click)="selecionarAba('tabela-media')"
+      >03 · Tabela Média &amp; MI</button>
+    </nav>
+    @if (abaAtiva() === 'coleta') {
+    <section class="phase-manager" aria-labelledby="phase-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">CICLO DE VIDA</span><h2 id="phase-title">Fases da coleta</h2></div>
+        <span class="section-hint">Adicione ou remova estágios para esta marcha</span>
+      </div>
+      <div class="phase-tools">
+        <div class="phase-list" aria-label="Fases cadastradas">
+          @for (fase of coleta.fases; track fase.id) {
+            <span class="phase-chip">{{ fase.nome }}<button type="button" [attr.aria-label]="'Remover fase ' + fase.nome" (click)="removerFase(fase.id)">×</button></span>
+          }
+        </div>
+        <form class="add-phase" (submit)="$event.preventDefault(); adicionarFase()">
+          <input type="text" maxlength="60" placeholder="Ex.: Ninfa 5 (N5)" aria-label="Nome da nova fase" [value]="novaFase()" (input)="definirNovaFase($event)" />
+          <button type="submit" [disabled]="!novaFase().trim()">+ Adicionar fase</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="field-section" aria-labelledby="field-title">
+      <div class="section-heading field-heading">
+        <div><span class="eyebrow">UNIDADE EXPERIMENTAL</span><h2 id="field-title">Talhões</h2></div>
+        <button class="add-field-button" type="button" (click)="adicionarTalhao()" [disabled]="coleta.talhoes.length >= 50">+ Novo Talhão</button>
+      </div>
+      <div class="field-tabs" role="tablist" aria-label="Selecionar talhão">
+        @for (talhao of coleta.talhoes; track talhao.numero) {
+          <button type="button" role="tab" [attr.aria-selected]="talhaoSelecionado() === talhao.numero" [class.selected]="talhaoSelecionado() === talhao.numero" (click)="selecionarTalhao(talhao.numero)">
+            <span>Talhão {{ talhao.numero }}</span><small>{{ totalObservado(talhao) | number }} observados</small>
+          </button>
+        }
+      </div>
+      <app-mapa-coleta-component
+        [coleta]="dados() ?? coleta"
+        [cenarioId]="cenario().id"
+        [talhaoSelecionado]="talhaoSelecionado()"
+        [dadosAlterados]="alterado()"
+        (coletaMovida)="coletaMovida($event)"
+        (selecionarTalhao)="selecionarTalhao($event)"
+      />
+    </section>
+
+    @if (talhaoAtual(); as talhao) {
+      <section class="matrix-panel" aria-labelledby="matrix-title">
+        <div class="matrix-heading">
+          <div><span class="eyebrow">REGISTRO DE CAMPO</span><h2 id="matrix-title">Matriz de Contagens · Talhão {{ talhao.numero }}</h2><p>Informe indivíduos por ponto e fase. As coordenadas são editáveis.</p></div>
+          <div class="matrix-tools"><button class="coordinate-toggle" type="button" (click)="alternarEdicaoCoordenadas()">{{ coordenadasAbertas() ? 'Ocultar coordenadas' : 'Editar coordenadas GPS' }}</button><span class="lx-legend">Lx = Σ Aⱼ</span></div>
+        </div>
+        <div class="matrix-scroll">
+          <table class="count-matrix">
+            <thead><tr>
+              <th class="phase-column" scope="col">Fase do ciclo</th>
+              @for (ponto of talhao.pontos; track ponto.numero) {
+                <th class="sample-column" scope="col">
+                  <strong>A{{ ponto.numero }}</strong>
+                  @if (coordenadasAbertas()) {
+                    <label>Lat<input type="number" step="any" min="-90" max="90" [attr.aria-label]="'Latitude A' + ponto.numero" [value]="ponto.latitude ?? ''" (input)="alterarCoordenada(talhao.numero, ponto.numero, 'latitude', $event)" /></label>
+                    <label>Lng<input type="number" step="any" min="-180" max="180" [attr.aria-label]="'Longitude A' + ponto.numero" [value]="ponto.longitude ?? ''" (input)="alterarCoordenada(talhao.numero, ponto.numero, 'longitude', $event)" /></label>
+                  } @else {
+                    <span class="coordinate-readout">{{ ponto.latitude ?? '—' }}, {{ ponto.longitude ?? '—' }}</span>
+                  }
+                </th>
+              }
+              <th class="total-column" scope="col">Σ Lx</th><th class="variation-column" scope="col">Δ fase seguinte</th>
+            </tr></thead>
+            <tbody>
+              @for (fase of coleta.fases; track fase.id; let i = $index) {
+                <tr>
+                  <th class="phase-column phase-name" scope="row">{{ fase.nome }}</th>
+                  @for (ponto of talhao.pontos; track ponto.numero) {
+                    <td><input class="count-input" type="number" min="0" step="1" [attr.aria-label]="fase.nome + ', amostra A' + ponto.numero" [value]="ponto.contagens[fase.id] ?? ''" (input)="alterarContagem(talhao.numero, ponto.numero, fase.id, $event)" /></td>
+                  }
+                  <td class="lx-value">{{ totalFase(talhao, fase.id) === null ? '—' : (totalFase(talhao, fase.id) | number) }}</td>
+                  @let variacao = variacaoProximaFase(talhao, i);
+                  <td class="variation-value">@if (variacao !== null) { {{ variacao > 0 ? '+' : '' }}{{ variacao | number:'1.1-1' }}% } @else { — }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="matrix-note">Lx só é consolidado quando todas as amostras daquela fase foram preenchidas. A variação compara o Lx desta fase com a seguinte.</p>
+      </section>
+    }
+    } @else {
+      @if (abaAtiva() === 'tabela-vida') {
+        <app-tabela-vida-component [coleta]="coleta" />
+      } @else {
+        <app-tabela-media-component [coleta]="coleta" />
+      }
+    }
+  }
+</main>
+
+@if (importacaoAberta() && dados(); as coleta) {
+  <app-importar-modal-component
+    [coleta]="coleta"
+    [importando]="salvando()"
+    (fechar)="fecharImportacao()"
+    (importar)="importarMatrizes($event)"
+  />
+}

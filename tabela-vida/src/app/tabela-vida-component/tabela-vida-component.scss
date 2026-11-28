@@ -1,0 +1,43 @@
+:host { display: block; }
+.life-table-page { padding: .9rem 0 1.5rem; color: #303129; }
+.life-table-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, p { margin: 0; }
+h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+.life-table-heading p { margin-top: .25rem; color: #77766c; font-size: .66rem; }
+.convention-picker { display: grid; gap: .3rem; min-width: 13rem; color: #626258; font-size: .6rem; font-weight: 650; }
+.convention-picker select { padding: .48rem .55rem; border: 1px solid #dedacf; border-radius: .32rem; background: #fffefa; color: #393a32; font: inherit; }
+.life-field-tabs { display: flex; gap: .4rem; overflow-x: auto; margin: .9rem 0 .65rem; padding: .1rem .05rem .3rem; }
+.life-field-tabs button { flex: none; padding: .48rem .7rem; border: 1px solid #e3dfd4; border-radius: 99px; background: #fffefa; color: #56564d; cursor: pointer; font: inherit; font-size: .62rem; }
+.life-field-tabs button.selected { border-color: #7e8469; background: #f0f2e9; color: #3e4937; box-shadow: inset 0 -2px #7e8469; }
+.summary-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin: .75rem 0; }
+.summary-card { display: grid; gap: .4rem; padding: .7rem .75rem; border: 1px solid #e2dfd5; border-radius: .42rem; background: #fbfaf6; }
+.summary-card span { color: #77766c; font-size: .57rem; }
+.summary-card strong { color: #3f5036; font-family: Georgia, serif; font-size: 1.12rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.incomplete-message { margin: .7rem 0; padding: .58rem .7rem; border: 1px solid #ead9bd; border-radius: .35rem; background: #fbf3e5; color: #795b2f; font-size: .62rem; line-height: 1.5; }
+.table-card, .formula-card { margin-top: .7rem; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.table-scroll { overflow-x: auto; }
+.life-table { width: 100%; min-width: 58rem; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .62rem; text-align: right; }
+.life-table th, .life-table td { padding: .56rem .6rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.life-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.life-table thead th:first-child, .life-table tbody th { text-align: left; }
+.life-table tbody th { min-width: 10rem; color: #3c4034; font-weight: 650; }
+.life-table tbody td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.major-k-badge { display: inline-block; margin-left: .35rem; padding: .18rem .35rem; border-radius: 99px; background: #f1e5d0; color: #805c2e; font-size: .5rem; font-weight: 750; }
+.rate-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: .4rem; }
+.rate-track { display: inline-block; width: 3rem; height: .32rem; overflow: hidden; border-radius: 99px; background: #e9e7de; }
+.rate-bar { display: block; height: 100%; border-radius: inherit; background: #8d7954; }
+.table-note { padding: .55rem .65rem; color: #838176; font-size: .57rem; line-height: 1.5; }
+.formula-card { padding: .68rem .75rem; }
+.formula-card summary { color: #4c5940; cursor: pointer; font-size: .68rem; font-weight: 700; }
+.formula-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1rem; padding-top: .7rem; }
+.formula-grid p { display: grid; gap: .15rem; }
+.formula-grid strong { color: #45483c; font-size: .61rem; }
+.formula-grid span { color: #77766c; font-size: .58rem; line-height: 1.5; }
+.convention-note { margin-top: .65rem; color: #77766c; font-size: .58rem; line-height: 1.5; }
+@media (max-width: 760px) {
+  .life-table-heading { align-items: flex-start; flex-direction: column; }
+  .convention-picker { width: 100%; }
+  .summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .formula-grid { grid-template-columns: 1fr; }
+}

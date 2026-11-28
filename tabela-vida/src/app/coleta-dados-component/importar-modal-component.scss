@@ -1,0 +1,29 @@
+:host { display: contents; }
+.import-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgb(25 26 22 / 58%); }
+.import-dialog { width: min(100%, 42rem); max-height: min(94dvh, 52rem); overflow: auto; padding: 1.15rem; border: 1px solid #e2dfd5; border-radius: .65rem; background: #fbfaf6; box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 24%); color: #303129; }
+.dialog-heading, .paste-heading, .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.dialog-heading { margin-bottom: 1rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, p { margin: 0; }
+h2 { margin-top: .2rem; font-family: Georgia, serif; font-size: 1.2rem; font-weight: 600; }
+.dialog-heading p, .format-hint { margin-top: .3rem; color: #77766c; font-size: .65rem; line-height: 1.5; }
+.close-button { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: #f0eee8; color: #55564e; cursor: pointer; font-size: 1.25rem; }
+.field-label { display: block; margin: .75rem 0 .3rem; color: #4b4c43; font-size: .65rem; font-weight: 700; }
+select, textarea { width: 100%; padding: .55rem .6rem; border: 1px solid #dedacf; border-radius: .35rem; background: #fffefa; color: #393a32; font: inherit; font-size: .68rem; }
+textarea { min-height: 12rem; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .65rem; line-height: 1.5; white-space: pre; }
+select:focus, textarea:focus { outline: 2px solid #a4773e; outline-offset: 1px; }
+.paste-heading { margin-top: .2rem; }
+.example-button { padding: .32rem .48rem; border: 1px solid #dedacf; border-radius: .3rem; background: #fffefa; color: #56564d; cursor: pointer; font: inherit; font-size: .58rem; }
+.format-hint { margin-top: .35rem; }
+code { color: #5e684e; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.import-error { margin-top: .75rem; padding: .55rem .65rem; border-radius: .3rem; background: #f8e9e5; color: #923e32; font-size: .65rem; }
+.dialog-actions { justify-content: flex-end; margin-top: 1rem; }
+.dialog-actions button { padding: .55rem .8rem; border-radius: .35rem; cursor: pointer; font: inherit; font-size: .65rem; font-weight: 650; }
+.cancel-button { border: 1px solid #dedacf; background: #fffefa; color: #56564d; }
+.confirm-button { border: 1px solid #34372d; background: #34372d; color: #fffdf6; }
+.dialog-actions button:disabled { cursor: not-allowed; opacity: .5; }
+@media (max-width: 520px) {
+  .import-dialog { padding: .85rem; }
+  .paste-heading { align-items: flex-start; flex-direction: column; gap: .2rem; }
+  .dialog-actions { align-items: stretch; flex-direction: column-reverse; }
+}

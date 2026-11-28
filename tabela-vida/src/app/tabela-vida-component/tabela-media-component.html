@@ -1,0 +1,86 @@
+<section class="mean-life-page" aria-labelledby="mean-life-title">
+  <header class="mean-heading">
+    <div>
+      <span class="eyebrow">ABA 3 · SÍNTESE DEMOGRÁFICA</span>
+      <h2 id="mean-life-title">Tabela de Vida Média &amp; Mortalidade Indispensável</h2>
+      <p>Médias aritméticas dos {{ coleta().talhoes.length }} talhões do cenário.</p>
+    </div>
+  </header>
+
+  @if (resultado().incompleta) {
+    <p class="mean-warning" role="status">
+      Existem contagens ausentes em um ou mais talhões. As médias por fase que dependem desses dados não são calculadas como zero.
+    </p>
+  }
+
+  @if (coleta().talhoes.length === 0) {
+    <p class="mean-warning" role="status">Não há talhões para consolidar a tabela média.</p>
+  } @else {
+    <div class="mean-table-card">
+      <div class="mean-table-scroll">
+        <table class="mean-table">
+          <thead>
+            <tr>
+              <th scope="col">Estágio · x</th>
+              <th scope="col">L̄ₓ</th>
+              <th scope="col">d̄ₓ</th>
+              <th scope="col">l̄ₓ (%)</th>
+              <th scope="col">100q̄ₓ</th>
+              <th scope="col">100r̄ₓ</th>
+              <th scope="col">S̄ₓ (%)</th>
+              <th scope="col">k̄ₓ</th>
+              <th scope="col">MIₓ</th>
+              <th scope="col">%MIₓ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linha of resultado().linhas; track linha.fase) {
+              <tr>
+                <th scope="row">{{ linha.fase }}</th>
+                <td>{{ formatar(linha.lx) }}</td>
+                <td>{{ formatar(linha.dx) }}</td>
+                <td>{{ formatar(linha.lxPercentual) }}</td>
+                <td>{{ linha.qxPercentual === null ? '—' : (formatar(linha.qxPercentual) + '%') }}</td>
+                <td>{{ linha.rxPercentual === null ? '—' : (formatar(linha.rxPercentual) + '%') }}</td>
+                <td>{{ linha.sxPercentual === null ? '—' : (formatar(linha.sxPercentual) + '%') }}</td>
+                <td>{{ formatar(linha.kx, 4) }}</td>
+                <td class="mi-value">{{ formatar(linha.mi) }}</td>
+                <td class="mi-value">{{ linha.percentualMi === null ? '—' : (formatar(linha.percentualMi) + '%') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mean-table-note">
+        MIₓ é indefinido quando 100q̄ₓ = 100% ou quando faltam contagens para a transição.
+      </p>
+    </div>
+  }
+
+  <section class="executive-summary" aria-label="Resumo executivo da tabela média">
+    <article class="executive-card">
+      <span>Maior mortalidade logarítmica média · k̄ₓ</span>
+      <strong>{{ maiorKFases() }}</strong>
+      @if (resultado().maiorK; as maiorK) { <small>{{ formatar(maiorK.kx, 4) }} · {{ maiorK.fase }}</small> }
+    </article>
+    <article class="executive-card mi-executive-card">
+      <span>Maior Mortalidade Indispensável · MIₓ</span>
+      <strong>{{ maiorMiFases() }}</strong>
+      @if (resultado().maiorMi; as maiorMi) { <small>{{ formatar(maiorMi.mi) }} indivíduos · {{ maiorMi.fase }}</small> }
+    </article>
+    <article class="executive-card">
+      <span>Sobrevivência global até adultos</span>
+      <strong>{{ resultado().sobrevivenciaGlobal === null ? '—' : (formatar(resultado().sobrevivenciaGlobal) + '%') }}</strong>
+      <small>L̄ adulta / L̄₀ × 100</small>
+    </article>
+  </section>
+
+  <aside class="method-note">
+    <strong>Nota metodológica · Mortalidade Indispensável (MIₓ)</strong>
+    <p>
+      MIₓ = L̄<sub>final</sub> × [100q̄ₓ / (100 − 100q̄ₓ)] estima a mortalidade que seria necessária
+      para explicar a redução observada até a fase adulta. %MIₓ = (MIₓ / L̄₀) × 100.
+      As médias por estágio só são exibidas quando todos os talhões possuem contagens completas naquela fase.
+    </p>
+  </aside>
+</section>

@@ -1,0 +1,41 @@
+:host { display: block; }
+.map-panel { padding: .85rem 1rem; border: 1px solid #e2dfd5; border-radius: .5rem; background: #fbfaf6; }
+.map-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+.eyebrow { display: block; color: #987446; font-size: .53rem; font-weight: 750; letter-spacing: .12em; }
+h2 { margin: .2rem 0 0; color: #34352e; font-family: Georgia, serif; font-size: 1rem; font-weight: 600; }
+.map-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.map-actions button, .allocate-area { padding: .4rem .55rem; border: 1px solid #dedacf; border-radius: .3rem; background: #fffefa; color: #56564d; cursor: pointer; font: inherit; font-size: .56rem; font-weight: 600; }
+.map-actions button:last-child { border-color: #383a30; background: #383a30; color: #fffdf6; }
+.layer-switch { display: flex; overflow: hidden; border: 1px solid #dedacf; border-radius: .3rem; }
+.map-actions .layer-switch button { border: 0; border-radius: 0; }
+.map-actions .layer-switch button.active { background: #e9e8df; color: #34372d; }
+.area-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-bottom: .6rem; }
+.area-card { min-width: 0; padding: .5rem; border: 1px solid #e5e1d7; border-radius: .36rem; background: #fffefa; }
+.area-card.area-selected { border-color: #9aa486; background: #f5f6f0; }
+.area-focus { display: grid; width: 100%; gap: .2rem; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+.area-focus strong { overflow: hidden; color: #393a32; font-size: .61rem; text-overflow: ellipsis; white-space: nowrap; }
+.area-focus > span { overflow: hidden; color: #858378; font-size: .52rem; text-overflow: ellipsis; white-space: nowrap; }
+.area-focus .area-stats { display: flex; justify-content: space-between; gap: .25rem; color: #5c654f; font-weight: 650; }
+.area-stats b { color: #68695f; font-weight: 600; }
+.allocate-area { width: 100%; margin-top: .38rem; padding-block: .32rem; font-size: .52rem; }
+.allocate-area:disabled { cursor: wait; opacity: .55; }
+.area-selected .allocate-area { border-color: #c8d0bb; background: #ebefe5; color: #46563b; }
+.map-canvas-wrap { position: relative; overflow: hidden; border: 1px solid #d8d5ca; border-radius: .42rem; }
+.map-canvas { width: 100%; height: 25rem; background: #e7e5dc; }
+.map-canvas-wrap.mover-ativo .map-canvas, .map-canvas-wrap.mover-ativo .leaflet-container { cursor: crosshair !important; }
+.move-banner { display: flex; align-items: center; gap: .5rem; margin-bottom: .45rem; padding: .45rem .6rem; border: 1px solid #d7e2cc; border-radius: .32rem; background: #edf3e7; color: #40543a; font-size: .58rem; }
+.move-banner.move-disabled { border-color: #e2dfd5; background: #f3f1eb; color: #737267; }
+.move-indicator { width: .48rem; height: .48rem; flex: none; border-radius: 50%; background: #709553; box-shadow: 0 0 0 3px #dce8d2; }
+.move-disabled .move-indicator { background: #aaa89e; box-shadow: 0 0 0 3px #e5e3dc; }
+.move-banner button { flex: none; margin-left: auto; padding: .3rem .45rem; border: 1px solid #d2ddc8; border-radius: .25rem; background: #fffefa; color: inherit; cursor: pointer; font: inherit; font-size: .53rem; }
+.movement-error { margin: 0 0 .4rem; }
+.map-legend { position: absolute; z-index: 500; right: .55rem; bottom: .55rem; display: flex; align-items: center; gap: .35rem; padding: .38rem .5rem; border: 1px solid rgb(220 217 207 / 80%); border-radius: .3rem; background: rgb(251 250 246 / 93%); color: #55564c; font-size: .52rem; }
+.area-dot, .sample-dot, .selected-dot { display: inline-block; width: .5rem; height: .5rem; border: 1px solid white; border-radius: 50%; }
+.area-dot { background: #a4773e; }
+.sample-dot { background: #e6c77e; border-color: #20251f; }
+.selected-dot { background: #6e8b54; }
+.map-status, .map-error { margin: .6rem 0; color: #77766c; font-size: .65rem; }
+.map-error { color: #9a4e42; }
+.map-actions button:focus-visible, .allocate-area:focus-visible, .area-focus:focus-visible, .move-banner button:focus-visible { outline: 2px solid #a4773e; outline-offset: 2px; }
+@media (max-width: 900px) { .area-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .map-heading { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 520px) { .area-cards { grid-template-columns: 1fr; } .map-canvas { height: 19rem; } .map-legend { right: .25rem; bottom: .25rem; flex-wrap: wrap; max-width: calc(100% - .5rem); } }
