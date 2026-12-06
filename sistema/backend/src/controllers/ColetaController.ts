@@ -14,6 +14,16 @@ export class ColetaController {
         catch (error) { next(error); }
     };
 
+    public obterMatrizCorrelacao = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try { res.status(200).json(await this.service.obterMatrizCorrelacao(String(req.params.id))); }
+        catch (error) { next(error); }
+    };
+
+    public obterRegressaoAnova = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try { res.status(200).json(await this.service.obterRegressaoAnova(String(req.params.id))); }
+        catch (error) { next(error); }
+    };
+
     public salvar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try { res.status(200).json(await this.service.salvar(String(req.params.id), req.body)); }
         catch (error) { next(error); }

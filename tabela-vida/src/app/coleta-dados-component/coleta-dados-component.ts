@@ -8,8 +8,11 @@ import { ImportarModalComponent } from './importar-modal-component';
 import type { SolicitacaoImportacaoMatriz } from './importacao-matriz';
 import { TabelaVidaComponent } from '../tabela-vida-component/tabela-vida-component';
 import { TabelaMediaComponent } from '../tabela-vida-component/tabela-media-component';
+import { MatrizKComponent } from '../tabela-vida-component/matriz-k-component';
+import { CorrelacaoRegressaoComponent } from '../tabela-vida-component/correlacao-regressao-component';
+import { GraficosEstagioCriticoComponent } from '../tabela-vida-component/graficos-estagio-critico-component';
 
-@Component({ imports: [DecimalPipe, MapaColetaComponent, ImportarModalComponent, TabelaVidaComponent, TabelaMediaComponent], selector: 'app-coleta-dados-component', templateUrl: './coleta-dados-component.html', styleUrl: './coleta-dados-component.scss' })
+@Component({ imports: [DecimalPipe, MapaColetaComponent, ImportarModalComponent, TabelaVidaComponent, TabelaMediaComponent, MatrizKComponent, CorrelacaoRegressaoComponent, GraficosEstagioCriticoComponent], selector: 'app-coleta-dados-component', templateUrl: './coleta-dados-component.html', styleUrl: './coleta-dados-component.scss' })
 export class ColetaDadosComponent {
   readonly cenario = input.required<CenarioAnalitico>();
   readonly coleta = input.required<ColetaCenario>();
@@ -23,7 +26,7 @@ export class ColetaDadosComponent {
   protected readonly mensagem = signal<string | null>(null);
   protected readonly coordenadasAbertas = signal(false);
   protected readonly importacaoAberta = signal(false);
-  protected readonly abaAtiva = signal<'coleta' | 'tabela-vida' | 'tabela-media'>('coleta');
+  protected readonly abaAtiva = signal<'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos'>('coleta');
   private readonly api = inject(CenariosAnaliticosService);
   private proximoIdFase = 1;
 
@@ -89,7 +92,7 @@ export class ColetaDadosComponent {
 
   protected selecionarTalhao(numero: number): void { this.talhaoSelecionado.set(numero); }
 
-  protected selecionarAba(aba: 'coleta' | 'tabela-vida' | 'tabela-media'): void {
+  protected selecionarAba(aba: 'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos'): void {
     this.abaAtiva.set(aba);
   }
 

@@ -1,0 +1,86 @@
+<section class="k-matrix-page" aria-labelledby="k-matrix-title">
+  <header class="k-heading">
+    <div>
+      <span class="eyebrow">ABA 4 · MORTALIDADE LOGARÍTMICA</span>
+      <h2 id="k-matrix-title">Matriz de kₓ &amp; K total por Talhão</h2>
+      <p>Os kₓ são calculados separadamente a partir das contagens de cada talhão.</p>
+    </div>
+  </header>
+
+  @if (resumo().incompleta) {
+    <p class="k-warning" role="status">Há transições sem dados completos ou com população igual a zero. O kₓ correspondente e o K total daquele talhão são apresentados como —; as estatísticas só são calculadas quando todos os talhões têm valor.</p>
+  }
+
+  @if (resumo().linhas.length === 0) {
+    <p class="k-warning" role="status">Não há talhões para montar a matriz.</p>
+  } @else if (resumo().fases.length === 0) {
+    <p class="k-warning" role="status">Cadastre ao menos duas fases para calcular kₓ e K total.</p>
+  } @else {
+    <div class="k-table-card">
+      <div class="k-table-scroll">
+        <table class="k-table">
+          <thead>
+            <tr>
+              <th scope="col">Talhão</th>
+              @for (fase of resumo().fases; track fase) { <th scope="col">{{ fase }}</th> }
+              <th class="k-total" scope="col">K total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linha of resumo().linhas; track linha.talhao) {
+              <tr>
+                <th scope="row">Talhão {{ linha.talhao }}</th>
+                @for (valor of linha.valores; track $index) {
+                  <td [class.critical-k]="linha.maiorKIndex === $index" [attr.aria-label]="linha.maiorKIndex === $index ? 'Maior kₓ do talhão: ' + formatar(valor) : null">
+                    {{ formatar(valor) }}
+                    @if (linha.maiorKIndex === $index) { <span class="critical-mark" aria-hidden="true">Maior</span> }
+                  </td>
+                }
+                <td class="k-total">{{ formatar(linha.kTotal) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            @for (estatistica of [
+              { nome: 'Soma (Σ)', chave: 'soma' },
+              { nome: 'Média (k̄ₓ)', chave: 'media' },
+              { nome: 'Desvio padrão (s)', chave: 'desvioPadrao' },
+              { nome: 'Erro padrão (EP)', chave: 'erroPadrao' },
+              { nome: 'Participação (% de K total)', chave: 'participacaoPercentual' }
+            ]; track estatistica.chave) {
+              <tr>
+                <th scope="row">{{ estatistica.nome }}</th>
+                @for (coluna of resumo().colunas; track coluna.fase) {
+                  @let valor = estatistica.chave === 'soma' ? coluna.soma
+                    : estatistica.chave === 'media' ? coluna.media
+                    : estatistica.chave === 'desvioPadrao' ? coluna.desvioPadrao
+                    : estatistica.chave === 'erroPadrao' ? coluna.erroPadrao
+                    : coluna.participacaoPercentual;
+                  <td>{{ formatar(valor, estatistica.chave === 'participacaoPercentual' ? 2 : 4) }}{{ estatistica.chave === 'participacaoPercentual' && valor !== null ? '%' : '' }}</td>
+                }
+              </tr>
+            }
+          </tfoot>
+        </table>
+      </div>
+      <p class="k-note">Desvio padrão amostral: s = √[Σ(kₓ − k̄ₓ)² / (n − 1)]. EP = s / √n. Com apenas um talhão, s e EP não são definidos.</p>
+    </div>
+
+    <section class="k-extremes" aria-label="Talhões com menor e maior K total">
+      <article class="extreme-card">
+        <span>Menor mortalidade total</span>
+        @if (resumo().menorTalhao; as talhao) {
+          <strong>Talhão {{ talhao.talhao }}</strong>
+          <small>K total · {{ formatar(talhao.kTotal) }}</small>
+        } @else { <strong>—</strong><small>K total indisponível</small> }
+      </article>
+      <article class="extreme-card highest">
+        <span>Maior mortalidade total</span>
+        @if (resumo().maiorTalhao; as talhao) {
+          <strong>Talhão {{ talhao.talhao }}</strong>
+          <small>K total · {{ formatar(talhao.kTotal) }}</small>
+        } @else { <strong>—</strong><small>K total indisponível</small> }
+      </article>
+    </section>
+  }
+</section>

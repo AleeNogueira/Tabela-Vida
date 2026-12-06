@@ -34,6 +34,24 @@
         [attr.aria-current]="abaAtiva() === 'tabela-media' ? 'page' : null"
         (click)="selecionarAba('tabela-media')"
       >03 · Tabela Média &amp; MI</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'matriz-k'"
+        [attr.aria-current]="abaAtiva() === 'matriz-k' ? 'page' : null"
+        (click)="selecionarAba('matriz-k')"
+      >04 · Matriz de k &amp; K total</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'correlacao'"
+        [attr.aria-current]="abaAtiva() === 'correlacao' ? 'page' : null"
+        (click)="selecionarAba('correlacao')"
+      >05 · Correlação &amp; Regressão</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'graficos'"
+        [attr.aria-current]="abaAtiva() === 'graficos' ? 'page' : null"
+        (click)="selecionarAba('graficos')"
+      >06 · Gráficos &amp; Estágio Crítico</button>
     </nav>
     @if (abaAtiva() === 'coleta') {
     <section class="phase-manager" aria-labelledby="phase-title">
@@ -120,8 +138,14 @@
     } @else {
       @if (abaAtiva() === 'tabela-vida') {
         <app-tabela-vida-component [coleta]="coleta" />
-      } @else {
+      } @else if (abaAtiva() === 'tabela-media') {
         <app-tabela-media-component [coleta]="coleta" />
+      } @else if (abaAtiva() === 'matriz-k') {
+        <app-matriz-k-component [coleta]="coleta" />
+      } @else if (abaAtiva() === 'correlacao') {
+        <app-correlacao-regressao-component [coleta]="coleta" />
+      } @else {
+        <app-graficos-estagio-critico-component [coleta]="coleta" />
       }
     }
   }

@@ -1,0 +1,55 @@
+:host { display: block; }
+.correlation-page { padding: .9rem 0 1.5rem; color: #303129; }
+.correlation-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, h3, p { margin: 0; }
+h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+.correlation-heading p { margin-top: .25rem; color: #77766c; font-size: .66rem; }
+.sample-summary { display: grid; gap: .16rem; min-width: 7rem; padding: .55rem .7rem; border: 1px solid #e2dfd5; border-radius: .4rem; background: #fbfaf6; text-align: right; }
+.sample-summary span, .sample-summary small { color: #77766c; font-size: .55rem; }
+.sample-summary strong { color: #3f5036; font-family: Georgia, serif; font-size: .9rem; }
+.correlation-warning { margin: .75rem 0; padding: .58rem .7rem; border: 1px solid #ead9bd; border-radius: .35rem; background: #fbf3e5; color: #795b2f; font-size: .62rem; line-height: 1.5; }
+.correlation-layout { display: grid; grid-template-columns: minmax(16rem, .8fr) minmax(0, 1.5fr); gap: .7rem; margin-top: .8rem; }
+.correlation-card { min-width: 0; overflow: hidden; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.card-heading { display: flex; justify-content: space-between; padding: .7rem .75rem; border-bottom: 1px solid #e8e5dc; }
+h3 { color: #414438; font-family: Georgia, serif; font-size: .83rem; font-weight: 650; }
+.card-heading p { margin-top: .18rem; color: #838176; font-size: .56rem; }
+.correlation-scroll, .analytical-scroll { overflow: auto; }
+.correlation-matrix, .analytical-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .57rem; text-align: right; }
+.correlation-matrix th, .correlation-matrix td, .analytical-table th, .analytical-table td { padding: .5rem .48rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.correlation-matrix thead th, .analytical-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.correlation-matrix thead th:first-child, .correlation-matrix tbody th, .analytical-table tbody th { text-align: left; }
+.correlation-matrix tbody th, .analytical-table tbody th { color: #3c4034; font-weight: 650; }
+.correlation-matrix td, .analytical-table td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.correlation-matrix .matrix-empty { background: #f8f7f2; }
+.significance { display: inline-block; padding: .2rem .35rem; border-radius: 99px; font-size: .5rem; font-weight: 700; }
+.significance.strong { background: #e5efdf; color: #416037; }
+.significance.moderate { background: #f5edd7; color: #775f2d; }
+.significance.neutral { background: #efeee9; color: #77766c; }
+.table-note { padding: .52rem .65rem; color: #838176; font-size: .54rem; line-height: 1.5; }
+.method-note { margin-top: .65rem; padding: .62rem .72rem; border-left: 3px solid #b69a68; background: #f8f6ef; color: #77766c; font-size: .58rem; line-height: 1.55; }
+.method-note strong { color: #4b5040; }
+.regression-section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #dedbd1; }
+.regression-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.regression-heading h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.1rem; font-weight: 600; }
+.regression-heading p { margin-top: .25rem; color: #77766c; font-size: .62rem; }
+.stage-tabs { display: flex; gap: .4rem; overflow-x: auto; margin: .75rem 0; padding: .1rem .05rem .3rem; }
+.stage-tabs button { flex: none; padding: .48rem .7rem; border: 1px solid #e3dfd4; border-radius: 99px; background: #fffefa; color: #56564d; cursor: pointer; font: inherit; font-size: .61rem; }
+.stage-tabs button.selected { border-color: #7e8469; background: #f0f2e9; color: #3e4937; box-shadow: inset 0 -2px #7e8469; }
+.regression-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .65rem 0; }
+.regression-stat { display: grid; align-content: start; gap: .35rem; min-height: 3.5rem; padding: .58rem .65rem; border: 1px solid #e2dfd5; border-radius: .38rem; background: #fbfaf6; }
+.regression-stat span { color: #77766c; font-size: .53rem; }
+.regression-stat strong { overflow-wrap: anywhere; color: #3f5036; font-family: Georgia, serif; font-size: .85rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.regression-stat.equation-stat { grid-column: span 2; }
+.regression-stat.equation-stat strong { font-size: .75rem; }
+.regression-card { margin-top: .65rem; overflow: hidden; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.regression-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .57rem; text-align: right; }
+.regression-table th, .regression-table td { padding: .5rem .55rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.regression-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.regression-table thead th:first-child, .regression-table tbody th { text-align: left; }
+.regression-table tbody th { color: #3c4034; font-weight: 650; }
+.regression-table tbody td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.coefficient-card { margin-top: .65rem; }
+@media (max-width: 900px) { .correlation-layout { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .regression-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .correlation-heading, .regression-heading { align-items: flex-start; flex-direction: column; } .sample-summary { width: 100%; text-align: left; } .regression-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .regression-stat.equation-stat { grid-column: span 2; } }

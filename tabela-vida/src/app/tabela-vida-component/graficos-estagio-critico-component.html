@@ -1,0 +1,175 @@
+<section class="critical-page" aria-labelledby="critical-title">
+  <header class="critical-heading">
+    <div>
+      <span class="eyebrow">ABA 6 · GRÁFICOS &amp; ESTÁGIO CRÍTICO</span>
+      <h2 id="critical-title">Determinação Gráfica do Estágio Crítico</h2>
+      <p>Critério de Podoler &amp; Rogers e flutuação de kₓ por talhão.</p>
+    </div>
+    <span class="sample-count">{{ analise().talhoes.length }} talhões válidos</span>
+  </header>
+
+  @if (criticalStage(); as critico) {
+    <section class="conclusion-banner" aria-label="Conclusão científica">
+      <div class="conclusion-copy">
+        <span>CONCLUSÃO CIENTÍFICA · PODOLER &amp; ROGERS</span>
+        <h3>Estágio crítico: {{ critico.fase }}</h3>
+        <p>Maior inclinação bᵢ na regressão de K total sobre kₓ entre os estágios.</p>
+      </div>
+      <div class="critical-indicators">
+        <article><span>bᵢ</span><strong>{{ formatar(critico.bi) }}</strong></article>
+        <article><span>R²</span><strong>{{ formatar(critico.r2) }}</strong></article>
+        <article><span>r</span><strong>{{ formatar(critico.r) }}</strong></article>
+        <article><span>F</span><strong>{{ formatar(critico.f) }}</strong></article>
+      </div>
+    </section>
+  } @else {
+    <p class="critical-warning" role="status">Não foi possível determinar o estágio crítico. São necessários ao menos dois talhões completos e variação em kₓ para estimar as inclinações.</p>
+  }
+
+  <section class="chart-card" aria-labelledby="slope-chart-title">
+    <div class="chart-heading">
+      <div><span class="chart-index">01</span><div><h3 id="slope-chart-title">Coeficientes angulares bᵢ · Podoler &amp; Rogers</h3><p>Participação proporcional normalizada de cada estágio na mortalidade total.</p></div></div>
+      <div class="sum-chip">Σ participações = <strong>{{ formatar(somaParticipacoes()) }}</strong></div>
+    </div>
+    @if (criticalStages().length && analise().talhoes.length >= 2) {
+      <div class="svg-scroll">
+        <svg class="slope-chart" xmlns="http://www.w3.org/2000/svg" [attr.viewBox]="'0 0 800 ' + (52 + criticalStages().length * 38)" role="img" aria-label="Gráfico de barras SVG das participações normalizadas por estágio">
+          <line [attr.x1]="criticalBars()[0]?.xZero ?? 190" [attr.x2]="criticalBars()[0]?.xZero ?? 190" y1="12" [attr.y2]="42 + criticalStages().length * 38" class="bar-zero" />
+          @for (barra of criticalBars(); track barra.fase) {
+            <g class="bar-group" [class.critical-bar]="criticalStage()?.fase === barra.fase" [class.focused-bar]="faseFocada() === barra.fase" role="button" tabindex="0" [attr.aria-label]="barra.fase + ': participação ' + labelContribuicao(barra.participacao)" (click)="selecionarFase(barra.fase)" (keydown.enter)="selecionarFase(barra.fase)" (keydown.space)="selecionarFase(barra.fase)">
+              <text x="8" [attr.y]="barra.y + 17" class="bar-label">{{ barra.fase }}</text>
+              <rect [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.largura" height="23" rx="4" [attr.fill]="barra.cor" />
+              <text [attr.x]="barra.x + barra.largura + 8" [attr.y]="barra.y + 16" class="bar-value">{{ labelContribuicao(barra.participacao) }}</text>
+              <title>{{ barra.fase }} · bᵢ {{ formatar(metricaDaFase(barra.fase)?.bi ?? null) }} · participação {{ labelContribuicao(barra.participacao) }}</title>
+            </g>
+          }
+        </svg>
+      </div>
+      <div class="bar-footnote">bᵢ é estimado pela regressão K total = a + bᵢkₓ; participação = bᵢ / Σbᵢ. Selecione uma barra para realçar o estágio no gráfico de flutuação.</div>
+    } @else {
+      <p class="empty-chart">O gráfico exige dois ou mais talhões completos.</p>
+    }
+  </section>
+
+  <section class="chart-card fluctuation-card" aria-labelledby="fluctuation-title">
+    <div class="chart-heading">
+      <div><span class="chart-index">02</span><div><h3 id="fluctuation-title">Flutuação espacial de kₓ e K total</h3><p>Varley &amp; Gradwell (1960) · séries ordenadas por talhão.</p></div></div>
+    </div>
+    @if (analise().talhoes.length) {
+      <div class="series-legend" aria-label="Alternar séries do gráfico">
+        @for (serie of svgSeries(); track serie.fase) {
+          <button type="button" [class.legend-hidden]="!seriesVisivel(serie.fase)" [class.legend-focused]="faseFocada() === serie.fase" (click)="alternarSerie(serie.fase)" [attr.aria-pressed]="seriesVisivel(serie.fase)">
+            <span class="legend-line" [style.--series-color]="serie.cor"></span>{{ serie.fase }}
+          </button>
+        }
+      </div>
+      <div class="svg-scroll">
+        <svg class="fluctuation-chart" xmlns="http://www.w3.org/2000/svg" [attr.viewBox]="'0 0 ' + larguraGrafico + ' ' + alturaGrafico" role="img" aria-label="Gráfico SVG da flutuação de k por estágio e K total nos talhões">
+          @for (label of yLabels(); track $index) {
+            <line x1="52" [attr.x2]="larguraGrafico - 16" [attr.y1]="yGrid($index)" [attr.y2]="yGrid($index)" class="grid-line" />
+            <text x="46" [attr.y]="yGrid($index) + 4" class="axis-label" text-anchor="end">{{ label }}</text>
+          }
+          <line x1="55" [attr.x2]="larguraGrafico - 18" [attr.y1]="alturaGrafico - 38" [attr.y2]="alturaGrafico - 38" class="bar-axis" />
+          @for (serie of svgSeries(); track serie.fase) {
+            @if (seriesVisivel(serie.fase)) {
+              <path [attr.d]="serie.path" fill="none" [attr.stroke]="serie.cor" [class.total-series]="serie.fase === 'K total'" [class.focused-series]="faseFocada() === serie.fase" />
+              @for (ponto of serie.pontos; track ponto.talhao) {
+                <circle [attr.cx]="ponto.x" [attr.cy]="ponto.y" [attr.r]="serie.fase === 'K total' ? 4 : 3" [attr.fill]="serie.cor" [class.focused-point]="faseFocada() === serie.fase">
+                  <title>{{ serie.fase }} · Talhão {{ ponto.talhao }} · {{ formatar(ponto.valor) }}</title>
+                </circle>
+              }
+            }
+          }
+          @for (talhao of analise().talhoes; track talhao.talhao; let i = $index) {
+            <text [attr.x]="analise().talhoes.length === 1 ? larguraGrafico / 2 : 55 + (i / (analise().talhoes.length - 1)) * (larguraGrafico - 73)" [attr.y]="alturaGrafico - 16" class="axis-label" text-anchor="middle">{{ talhao.talhao }}</text>
+          }
+          <text [attr.x]="larguraGrafico / 2" [attr.y]="alturaGrafico - 2" class="axis-title" text-anchor="middle">Talhão</text>
+        </svg>
+      </div>
+      <p class="bar-footnote">A curva tracejada representa K total. Use a legenda para mostrar ou ocultar cada série; passe sobre os pontos para consultar os valores.</p>
+    } @else {
+      <p class="empty-chart">Preencha as contagens de todas as fases em pelo menos um talhão para gerar as séries.</p>
+    }
+  </section>
+
+  <section class="scatter-section" aria-labelledby="scatter-section-title">
+    <header class="scatter-section-heading">
+      <div>
+        <span class="eyebrow">PARTE B · DISPERSÃO E REGRESSÃO LINEAR</span>
+        <h2 id="scatter-section-title">kₓ em função de K total por estágio</h2>
+        <p>Cada ponto representa um talhão; a reta ajustada usa mínimos quadrados: k̂ₓ = a + bK total.</p>
+      </div>
+    </header>
+    @if (scatterPlots().length === 0) {
+      <p class="critical-warning" role="status">Não há estágios imaturos para exibir.</p>
+    } @else {
+      @if (analise().talhoes.length < 2) {
+        <p class="critical-warning" role="status">Os pontos disponíveis são exibidos abaixo. São necessários pelo menos dois talhões completos com variação em K total para estimar cada reta de regressão.</p>
+      }
+      <div class="scatter-grid">
+        @for (grafico of scatterPlots(); track grafico.fase) {
+          <article class="scatter-card" [class.critical-scatter]="grafico.critico" [style.--stage-color]="grafico.cor">
+            <header class="scatter-card-heading">
+              <div><span class="scatter-color"></span><h3>{{ grafico.fase }}</h3></div>
+              @if (grafico.critico) { <span class="critical-seal">ESTÁGIO CRÍTICO</span> }
+            </header>
+            <svg class="scatter-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" role="img" [attr.aria-label]="'Dispersão de k de ' + grafico.fase + ' por K total'">
+              <line x1="43" y1="14" x2="43" y2="196" class="scatter-axis" />
+              <line x1="43" y1="196" x2="346" y2="196" class="scatter-axis" />
+              <line x1="43" y1="14" x2="346" y2="14" class="scatter-gridline" />
+              <line x1="43" y1="105" x2="346" y2="105" class="scatter-gridline" />
+              @if (grafico.reta; as reta) {
+                <line [attr.x1]="reta.x1" [attr.y1]="reta.y1" [attr.x2]="reta.x2" [attr.y2]="reta.y2" class="regression-line" />
+              }
+              @for (ponto of grafico.pontos; track ponto.talhao) {
+                <circle [attr.cx]="ponto.x" [attr.cy]="ponto.y" r="4" class="scatter-point">
+                  <title>Talhão {{ ponto.talhao }} · K total {{ formatar(ponto.kTotal) }} · kₓ {{ formatar(ponto.kx) }}</title>
+                </circle>
+              }
+              <text x="36" y="18" class="scatter-tick" text-anchor="end">{{ grafico.yMax }}</text>
+              <text x="36" y="196" class="scatter-tick" text-anchor="end">{{ grafico.yMin }}</text>
+              <text x="43" y="211" class="scatter-tick">{{ grafico.xMin }}</text>
+              <text x="346" y="211" class="scatter-tick" text-anchor="end">{{ grafico.xMax }}</text>
+              <text x="195" y="227" class="scatter-axis-title" text-anchor="middle">K total</text>
+              <text x="12" y="105" class="scatter-axis-title" text-anchor="middle" transform="rotate(-90 12 105)">kₓ · {{ grafico.fase }}</text>
+            </svg>
+            <div class="scatter-equation">{{ grafico.equacao }}</div>
+            <dl class="scatter-indicators">
+              <div><dt>bᵢ · Podoler &amp; Rogers</dt><dd>{{ formatar(grafico.bi) }}</dd></div>
+              <div><dt>R²</dt><dd>{{ formatar(grafico.r2) }}</dd></div>
+              <div><dt>r</dt><dd>{{ formatar(grafico.r) }}</dd></div>
+              <div><dt>b · reta exibida</dt><dd>{{ formatar(grafico.inclinacao) }}</dd></div>
+            </dl>
+          </article>
+        }
+      </div>
+
+      <section class="comparison-card" aria-labelledby="comparison-title">
+        <div class="chart-heading">
+          <div><span class="chart-index">Σ</span><div><h3 id="comparison-title">Comparativo consolidado por estágio</h3><p>bᵢ define a ordenação crítica; b é a inclinação da reta kₓ em função de K total.</p></div></div>
+          <div class="sum-chip">Σ participação bᵢ = <strong>{{ formatar(somaParticipacoes()) }}</strong></div>
+        </div>
+        <div class="comparison-scroll">
+          <table class="comparison-table">
+            <thead><tr><th scope="col">Estágio</th><th scope="col">bᵢ · P&amp;R</th><th scope="col">Participação</th><th scope="col">R²</th><th scope="col">r</th><th scope="col">a · k̂ₓ</th><th scope="col">b · k̂ₓ</th><th scope="col">n</th></tr></thead>
+            <tbody>
+              @for (grafico of scatterPlots(); track grafico.fase) {
+                <tr [class.critical-row]="grafico.critico">
+                  <th scope="row">{{ grafico.fase }} @if (grafico.critico) { <span class="critical-seal">ESTÁGIO CRÍTICO</span> }</th>
+                  <td>{{ formatar(grafico.bi) }}</td>
+                  <td>{{ labelContribuicao(grafico.participacao) }}</td>
+                  <td>{{ formatar(grafico.r2) }}</td>
+                  <td>{{ formatar(grafico.r) }}</td>
+                  <td>{{ formatar(grafico.intercepto) }}</td>
+                  <td>{{ formatar(grafico.inclinacao) }}</td>
+                  <td>{{ grafico.n }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="bar-footnote">A reta exibida modela kₓ = a + bK total. O coeficiente bᵢ e a participação referem-se ao ajuste de K total sobre kₓ usado para identificar o estágio crítico na Parte A.</p>
+    }
+  </section>
+</section>

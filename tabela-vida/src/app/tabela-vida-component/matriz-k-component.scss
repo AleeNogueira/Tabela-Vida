@@ -1,0 +1,30 @@
+:host { display: block; }
+.k-matrix-page { padding: .9rem 0 1.5rem; color: #303129; }
+.k-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, p { margin: 0; }
+h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+.k-heading p { margin-top: .25rem; color: #77766c; font-size: .66rem; }
+.k-warning { margin: .75rem 0; padding: .58rem .7rem; border: 1px solid #ead9bd; border-radius: .35rem; background: #fbf3e5; color: #795b2f; font-size: .62rem; line-height: 1.5; }
+.k-table-card { margin-top: .8rem; overflow: hidden; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.k-table-scroll { overflow-x: auto; }
+.k-table { width: 100%; min-width: 42rem; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .62rem; text-align: right; }
+.k-table th, .k-table td { padding: .58rem .65rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.k-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.k-table thead th:first-child, .k-table tbody th, .k-table tfoot th { text-align: left; }
+.k-table tbody th, .k-table tfoot th { color: #3c4034; font-weight: 650; }
+.k-table tbody td, .k-table tfoot td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.k-table .k-total { background: #f1f3e9; color: #3f5036; font-weight: 750; }
+.critical-k { background: #f7edda; color: #75521f !important; font-weight: 750; }
+.critical-mark { display: inline-block; margin-left: .32rem; padding: .15rem .3rem; border-radius: 99px; background: #ead6ad; color: #75521f; font-size: .48rem; }
+.k-table tfoot th, .k-table tfoot td { background: #f8f7f2; }
+.k-table tfoot tr:nth-child(2) th, .k-table tfoot tr:nth-child(2) td { color: #3f5036; font-weight: 750; }
+.k-note { padding: .58rem .68rem; color: #838176; font-size: .57rem; line-height: 1.5; }
+.k-extremes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .75rem; }
+.extreme-card { display: grid; gap: .35rem; padding: .75rem .85rem; border: 1px solid #e2dfd5; border-radius: .42rem; background: #fbfaf6; }
+.extreme-card span { color: #77766c; font-size: .58rem; }
+.extreme-card strong { color: #4d5b3f; font-family: Georgia, serif; font-size: 1rem; }
+.extreme-card small { color: #77766c; font-size: .58rem; }
+.extreme-card.highest { border-color: #e5d2ad; background: #fbf6eb; }
+.extreme-card.highest strong { color: #795b2f; }
+@media (max-width: 760px) { .k-extremes { grid-template-columns: 1fr; } }

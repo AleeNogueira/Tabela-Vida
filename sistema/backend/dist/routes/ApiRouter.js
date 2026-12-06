@@ -38,6 +38,8 @@ class ApiRouter {
         this.router.delete('/cenarios/:id', this.cenarioController.excluirCenario);
         this.router.get('/cenarios/:id/coleta', this.coletaController.obter);
         this.router.get('/cenarios/:id/coleta/tabela-media', this.coletaController.obterTabelaMedia);
+        this.router.get('/cenarios/:id/coleta/correlacao', this.coletaController.obterMatrizCorrelacao);
+        this.router.get('/cenarios/:id/coleta/regressao', this.coletaController.obterRegressaoAnova);
         this.router.put('/cenarios/:id/coleta', this.coletaController.salvar);
         this.router.post('/cenarios/:id/talhoes/:talhaoNumero/mover-regiao', this.cenarioController.moverRegiaoTalhao);
         // Rotas Atuariais / Tábuas Biométricas

@@ -1,0 +1,146 @@
+<section class="correlation-page" aria-labelledby="correlation-title">
+  <header class="correlation-heading">
+    <div>
+      <span class="eyebrow">ABA 5 · CORRELAÇÃO &amp; REGRESSÃO (ANOVA)</span>
+      <h2 id="correlation-title">Correlação Linear de Pearson</h2>
+      <p>Parte A · associação entre os estágios imaturos e a mortalidade logarítmica total.</p>
+    </div>
+    <div class="sample-summary"><span>Talhões válidos</span><strong>n = {{ resultado().n }}</strong><small>gl = n − 2 = {{ resultado().gl ?? '—' }}</small></div>
+  </header>
+
+  @if (coleta().fases.length < 2) {
+    <p class="correlation-warning" role="status">Cadastre pelo menos duas fases para calcular a correlação com K total.</p>
+  } @else if (resultado().n < 2) {
+    <p class="correlation-warning" role="status">Não há talhões completos com populações positivas suficientes para calcular a correlação. Preencha todas as fases e evite populações iguais a zero.</p>
+  } @else {
+    @if (resultado().n < coleta().talhoes.length) {
+      <p class="correlation-warning" role="status">{{ coleta().talhoes.length - resultado().n }} talhão(ões) foram excluídos por dados incompletos ou população igual a zero. Todas as correlações usam os mesmos {{ resultado().n }} talhões completos.</p>
+    }
+
+    <div class="correlation-layout">
+      <section class="correlation-card" aria-labelledby="correlation-matrix-title">
+        <div class="card-heading"><div><h3 id="correlation-matrix-title">Matriz triangular inferior · r</h3><p>Pearson entre cada estágio imaturo e K total.</p></div></div>
+        <div class="correlation-scroll">
+          <table class="correlation-matrix">
+            <thead><tr><th scope="col">Variável</th>@for (variavel of resultado().variaveis; track $index) { <th scope="col">{{ variavel }}</th> }</tr></thead>
+            <tbody>
+              @for (variavel of resultado().variaveis; track $index; let linha = $index) {
+                <tr>
+                  <th scope="row">{{ variavel }}</th>
+                  @for (valor of resultado().matriz[linha]; track $index; let coluna = $index) {
+                    <td [class.matrix-empty]="coluna > linha">{{ coluna > linha ? '' : formatar(valor) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Células vazias pertencem à metade superior da matriz. “—” indica correlação indefinida por variância nula ou amostra insuficiente.</p>
+      </section>
+
+      <section class="correlation-card analytical-card" aria-labelledby="analytical-title">
+        <div class="card-heading"><div><h3 id="analytical-title">Estágios × K total</h3><p>Teste t bilateral para H₀: ρ = 0.</p></div></div>
+        <div class="analytical-scroll">
+          <table class="analytical-table">
+            <thead><tr><th scope="col">Estágio</th><th scope="col">r</th><th scope="col">R²</th><th scope="col">t</th><th scope="col">p bilateral</th><th scope="col">Diagnóstico</th></tr></thead>
+            <tbody>
+              @for (analise of resultado().analisesPorFase; track analise.fase) {
+                <tr>
+                  <th scope="row">{{ analise.fase }}</th>
+                  <td>{{ formatar(analise.r) }}</td>
+                  <td>{{ formatar(analise.r2) }}</td>
+                  <td>{{ formatarT(analise.t) }}</td>
+                  <td>{{ formatarP(analise.p) }}</td>
+                  <td>
+                    @if (analise.significancia === '1%') { <span class="significance strong">Significativo 1% **</span> }
+                    @else if (analise.significancia === '5%') { <span class="significance moderate">Significativo 5% *</span> }
+                    @else if (analise.significancia === 'ns') { <span class="significance neutral">Não significativo ns</span> }
+                    @else { <span class="significance neutral">Indefinido</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <p class="method-note"><strong>Método:</strong> K total = Σkₓ por talhão. A significância é classificada por p bilateral: ** p &lt; 0,01; * p &lt; 0,05; ns p ≥ 0,05. R² = r². Talhões sem valores completos ou com população zero em qualquer fase não entram na amostra.</p>
+
+    <section class="regression-section" aria-labelledby="regression-title">
+      <header class="regression-heading">
+        <div>
+          <span class="eyebrow">PARTE B · ANOVA DA REGRESSÃO LINEAR SIMPLES</span>
+          <h2 id="regression-title">Regressão por estágio imaturo</h2>
+          <p>Modelo ajustado em que Y = K total e X = população do estágio selecionado.</p>
+        </div>
+      </header>
+
+      <nav class="stage-tabs" aria-label="Selecionar estágio para regressão">
+        @for (item of regressao().regressoes; track item.fase) {
+          <button type="button" [class.selected]="regressaoSelecionada()?.fase === item.fase" [attr.aria-pressed]="regressaoSelecionada()?.fase === item.fase" (click)="selecionarFase(item.fase)">{{ item.fase }}</button>
+        }
+      </nav>
+
+      @if (regressaoSelecionada(); as reg) {
+        @if (!reg.disponivel) {
+          <p class="correlation-warning" role="status">Não há observações suficientes (n ≥ 3) ou variação no estágio {{ reg.fase }} para estimar a regressão e sua ANOVA.</p>
+        } @else {
+          <section class="regression-stats" aria-label="Estatísticas da regressão">
+            <article class="regression-stat"><span>R múltiplo</span><strong>{{ formatar(reg.rMultiplo) }}</strong></article>
+            <article class="regression-stat"><span>R²</span><strong>{{ formatar(reg.r2) }}</strong></article>
+            <article class="regression-stat"><span>R² ajustado</span><strong>{{ formatar(reg.r2Ajustado) }}</strong></article>
+            <article class="regression-stat"><span>Erro padrão da estimativa</span><strong>{{ formatar(reg.erroPadraoEstimativa, 4) }}</strong></article>
+            <article class="regression-stat"><span>Observações (n)</span><strong>{{ reg.n }}</strong></article>
+            <article class="regression-stat equation-stat"><span>Equação ajustada</span><strong>{{ equacao(reg.intercepto, reg.inclinacao) }}</strong></article>
+          </section>
+
+          <section class="regression-card" aria-labelledby="anova-title">
+            <div class="card-heading"><div><h3 id="anova-title">ANOVA</h3><p>Decomposição da soma de quadrados de K total.</p></div></div>
+            <div class="analytical-scroll">
+              <table class="regression-table">
+                <thead><tr><th scope="col">Fonte</th><th scope="col">GL</th><th scope="col">SQ</th><th scope="col">QM</th><th scope="col">F</th><th scope="col">Significância F (p)</th></tr></thead>
+                <tbody>
+                  @for (linha of reg.anova; track linha.fonte) {
+                    <tr>
+                      <th scope="row">{{ linha.fonte }}</th>
+                      <td>{{ linha.gl ?? '—' }}</td>
+                      <td>{{ formatar(linha.somaQuadrados, 5) }}</td>
+                      <td>{{ formatar(linha.quadradoMedio, 5) }}</td>
+                      <td>{{ formatarT(linha.f) }}</td>
+                      <td>{{ formatarP(linha.p) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="regression-card coefficient-card" aria-labelledby="coefficient-title">
+            <div class="card-heading"><div><h3 id="coefficient-title">Coeficientes</h3><p>Intervalos de confiança bilaterais a 95% (t crítico, GL = {{ reg.n - 2 }}).</p></div></div>
+            <div class="analytical-scroll">
+              <table class="regression-table">
+                <thead><tr><th scope="col">Termo</th><th scope="col">Coeficiente</th><th scope="col">Erro padrão</th><th scope="col">t</th><th scope="col">p bilateral</th><th scope="col">Inferior 95%</th><th scope="col">Superior 95%</th></tr></thead>
+                <tbody>
+                  @for (coeficiente of reg.coeficientes; track coeficiente.nome) {
+                    <tr>
+                      <th scope="row">{{ coeficiente.nome }}</th>
+                      <td>{{ formatar(coeficiente.valor, 5) }}</td>
+                      <td>{{ formatar(coeficiente.erroPadrao, 5) }}</td>
+                      <td>{{ formatarT(coeficiente.t) }}</td>
+                      <td>{{ formatarP(coeficiente.p) }}</td>
+                      <td>{{ formatar(coeficiente.limiteInferior, 5) }}</td>
+                      <td>{{ formatar(coeficiente.limiteSuperior, 5) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      } @else {
+        <p class="correlation-warning" role="status">Não há estágios imaturos disponíveis para regressão.</p>
+      }
+      <p class="method-note"><strong>Leitura da ANOVA:</strong> SQ de regressão + SQ de resíduo = SQ total; QM = SQ / GL; F = QM<sub>regressão</sub> / QM<sub>resíduo</sub>. A tabela apresenta limites de confiança calculados pelo valor crítico da distribuição t de Student.</p>
+    </section>
+  }
+</section>

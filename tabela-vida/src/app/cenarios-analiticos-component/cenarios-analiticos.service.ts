@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import type { CenarioAnalitico, EdicaoCenarioAnalitico } from './cenarios-analiticos.model';
 import type { ConfiguracaoCenarioAnalitico } from '../catalogo-culturas.service';
 import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model';
-import type { MeanLifeTableResponse } from '../tabela-vida-component/life-table.math';
+import type { CorrelationMatrix, LinearRegressionAnova, MeanLifeTableResponse } from '../tabela-vida-component/life-table.math';
 
 @Injectable({ providedIn: 'root' })
 export class CenariosAnaliticosService {
@@ -32,6 +32,14 @@ export class CenariosAnaliticosService {
 
   obterTabelaMedia(id: string): Observable<MeanLifeTableResponse> {
     return this.http.get<MeanLifeTableResponse>(`${this.urlCenario(id)}/coleta/tabela-media`);
+  }
+
+  obterMatrizCorrelacao(id: string): Observable<CorrelationMatrix> {
+    return this.http.get<CorrelationMatrix>(this.urlCenario(id) + '/coleta/correlacao');
+  }
+
+  obterRegressaoAnova(id: string): Observable<LinearRegressionAnova> {
+    return this.http.get<LinearRegressionAnova>(this.urlCenario(id) + '/coleta/regressao');
   }
 
   salvarColeta(id: string, coleta: ColetaCenario): Observable<ColetaCenario> {

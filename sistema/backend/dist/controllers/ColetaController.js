@@ -20,6 +20,22 @@ class ColetaController {
             next(error);
         }
     };
+    obterMatrizCorrelacao = async (req, res, next) => {
+        try {
+            res.status(200).json(await this.service.obterMatrizCorrelacao(String(req.params.id)));
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    obterRegressaoAnova = async (req, res, next) => {
+        try {
+            res.status(200).json(await this.service.obterRegressaoAnova(String(req.params.id)));
+        }
+        catch (error) {
+            next(error);
+        }
+    };
     salvar = async (req, res, next) => {
         try {
             res.status(200).json(await this.service.salvar(String(req.params.id), req.body));

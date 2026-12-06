@@ -60,6 +60,32 @@ class ColetaService {
         }));
         return this.lifeTableMath.computeMeanLifeTable(talhoes);
     }
+    async obterMatrizCorrelacao(cenarioId) {
+        const coleta = await this.obter(cenarioId);
+        const talhoes = coleta.talhoes.map((talhao) => ({
+            talhao: talhao.numero,
+            fases: coleta.fases.map((fase) => ({
+                fase: fase.nome,
+                lx: !talhao.pontos.length || talhao.pontos.some((ponto) => ponto.contagens[fase.id] === null || ponto.contagens[fase.id] === undefined)
+                    ? null
+                    : talhao.pontos.reduce((soma, ponto) => soma + (ponto.contagens[fase.id] ?? 0), 0),
+            })),
+        }));
+        return this.lifeTableMath.computeCorrelationMatrix(talhoes);
+    }
+    async obterRegressaoAnova(cenarioId) {
+        const coleta = await this.obter(cenarioId);
+        const talhoes = coleta.talhoes.map((talhao) => ({
+            talhao: talhao.numero,
+            fases: coleta.fases.map((fase) => ({
+                fase: fase.nome,
+                lx: !talhao.pontos.length || talhao.pontos.some((ponto) => ponto.contagens[fase.id] === null || ponto.contagens[fase.id] === undefined)
+                    ? null
+                    : talhao.pontos.reduce((soma, ponto) => soma + (ponto.contagens[fase.id] ?? 0), 0),
+            })),
+        }));
+        return this.lifeTableMath.linearRegressionAnova(talhoes);
+    }
     async moverRegiaoTalhao(cenarioId, talhaoNumero, latitude, longitude) {
         if (!Number.isInteger(talhaoNumero) || talhaoNumero < 1)
             this.badRequest('O número do talhão é inválido.');

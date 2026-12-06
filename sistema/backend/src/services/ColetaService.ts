@@ -1,7 +1,7 @@
 import { CatalogoService } from './CatalogoService';
 import { CenarioRepository } from '../repositories/CenarioRepository';
 import { ColetaRepository } from '../repositories/ColetaRepository';
-import { LifeTableMathEngine, type MeanLifeTableResult } from '../domain/LifeTableMathEngine';
+import { LifeTableMathEngine, type CorrelationMatrixResult, type LinearRegressionAnovaResult, type MeanLifeTableResult } from '../domain/LifeTableMathEngine';
 
 export interface FaseColetaDto {
     id: string;
@@ -86,6 +86,38 @@ export class ColetaService {
             })),
         }));
         return this.lifeTableMath.computeMeanLifeTable(talhoes);
+    }
+
+    public async obterMatrizCorrelacao(cenarioId: string): Promise<CorrelationMatrixResult> {
+        const coleta = await this.obter(cenarioId);
+        const talhoes = coleta.talhoes.map((talhao) => ({
+            talhao: talhao.numero,
+            fases: coleta.fases.map((fase) => ({
+                fase: fase.nome,
+                lx: !talhao.pontos.length || talhao.pontos.some((ponto) =>
+                    ponto.contagens[fase.id] === null || ponto.contagens[fase.id] === undefined
+                )
+                    ? null
+                    : talhao.pontos.reduce((soma, ponto) => soma + (ponto.contagens[fase.id] ?? 0), 0),
+            })),
+        }));
+        return this.lifeTableMath.computeCorrelationMatrix(talhoes);
+    }
+
+    public async obterRegressaoAnova(cenarioId: string): Promise<LinearRegressionAnovaResult> {
+        const coleta = await this.obter(cenarioId);
+        const talhoes = coleta.talhoes.map((talhao) => ({
+            talhao: talhao.numero,
+            fases: coleta.fases.map((fase) => ({
+                fase: fase.nome,
+                lx: !talhao.pontos.length || talhao.pontos.some((ponto) =>
+                    ponto.contagens[fase.id] === null || ponto.contagens[fase.id] === undefined
+                )
+                    ? null
+                    : talhao.pontos.reduce((soma, ponto) => soma + (ponto.contagens[fase.id] ?? 0), 0),
+            })),
+        }));
+        return this.lifeTableMath.linearRegressionAnova(talhoes);
     }
 
     public async moverRegiaoTalhao(cenarioId: string, talhaoNumero: number, latitude: number, longitude: number): Promise<ColetaCenarioDto> {
