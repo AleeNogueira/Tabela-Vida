@@ -13,6 +13,7 @@ import { ColetaDadosComponent } from './coleta-dados-component/coleta-dados-comp
 import type { ColetaCenario, TalhaoColeta } from './coleta-dados-component/coleta-dados.model';
 
 @Component({
+  standalone: true,
   imports: [CenariosAnaliticosComponent, TelaInicialSelecaoComponent, ColetaDadosComponent],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -28,18 +29,12 @@ export class App implements OnInit {
   protected readonly edicaoSalva = signal<{ id: string; revisao: number } | null>(null);
   protected readonly cenarioColeta = signal<CenarioAnalitico | null>(null);
   protected readonly dadosColeta = signal<ColetaCenario | null>(null);
-  private readonly idsCenariosPersistidos = new Set<string>();
-  private proximoIdCenario = 1;
   private revisaoEdicao = 0;
 
   ngOnInit(): void {
     this.cenariosService.listar().subscribe({
       next: (cenarios) => {
-        cenarios.forEach((cenario) => this.idsCenariosPersistidos.add(cenario.id));
-        const locais = this.cenarios().filter(
-          (cenario) => !this.idsCenariosPersistidos.has(cenario.id),
-        );
-        this.cenarios.set([...cenarios, ...locais]);
+        this.cenarios.set(cenarios);
         this.carregandoCenarios.set(false);
       },
       error: (erro: unknown) => {
@@ -66,7 +61,6 @@ export class App implements OnInit {
     this.mensagemAcao.set(null);
     this.cenariosService.criar(cenario).subscribe({
       next: (novoCenario) => {
-        this.idsCenariosPersistidos.add(novoCenario.id);
         this.cenarios.update((atuais) => [...atuais.map((atual) => ({ ...atual, ativo: false })), novoCenario]);
         this.cenarioPendente.set(null);
         this.mensagemAcao.set(`“${novoCenario.nomeCenario}” criado no servidor.`);
@@ -81,11 +75,6 @@ export class App implements OnInit {
 
   protected tratarAcao(evento: EventoAcaoCenario): void {
     if (evento.acao === 'abrir-coleta') {
-      if (!this.idsCenariosPersistidos.has(evento.cenario.id)) {
-        this.cenarios.update((atuais) => atuais.map((cenario) => ({ ...cenario, ativo: cenario.id === evento.cenario.id })));
-        this.mensagemAcao.set(`Coleta de “${evento.cenario.nomeCenario}” selecionada. A tela de coleta ainda não está disponível.`);
-        return;
-      }
       if (!this.iniciarOperacao(evento.cenario.id)) return;
       this.cenariosService.ativar(evento.cenario.id).subscribe({
         next: (ativo) => {
@@ -166,11 +155,6 @@ export class App implements OnInit {
   }
 
   protected salvarEdicao(evento: EventoEdicaoCenario): void {
-    if (!this.idsCenariosPersistidos.has(evento.cenario.id)) {
-      this.atualizarCenarioLocal(evento);
-      return;
-    }
-
     if (!this.iniciarOperacao(evento.cenario.id)) {
       return;
     }
@@ -201,39 +185,12 @@ export class App implements OnInit {
     });
   }
 
-  private atualizarCenarioLocal(evento: EventoEdicaoCenario): void {
-    this.cenarios.update((atuais) =>
-      atuais.map((cenario) =>
-        cenario.id === evento.cenario.id
-          ? { ...cenario, ...evento.edicao }
-          : cenario,
-      ),
-    );
-    this.mensagemAcao.set(`Alterações de “${evento.edicao.nomeCenario}” atualizadas nesta sessão.`);
-    this.edicaoSalva.set({ id: evento.cenario.id, revisao: ++this.revisaoEdicao });
-  }
-
   private duplicarCenario(cenario: CenarioAnalitico): void {
-    if (!this.idsCenariosPersistidos.has(cenario.id)) {
-      const copia: CenarioAnalitico = {
-        ...cenario,
-        id: `local-${this.proximoIdCenario++}`,
-        nomeCenario: `${cenario.nomeCenario} (cópia)`,
-        ativo: false,
-        criadoEm: new Date().toISOString(),
-        registrosLx: cenario.registrosLx.map((registro) => ({ ...registro })),
-      };
-      this.cenarios.update((atuais) => [copia, ...atuais]);
-      this.mensagemAcao.set(`“${cenario.nomeCenario}” duplicado nesta sessão.`);
-      return;
-    }
-
     if (!this.iniciarOperacao(cenario.id)) {
       return;
     }
     this.cenariosService.duplicar(cenario.id).subscribe({
       next: (copia) => {
-        this.idsCenariosPersistidos.add(copia.id);
         this.cenarios.update((atuais) => [{ ...copia, ativo: false }, ...atuais]);
         this.finalizarOperacao(`“${cenario.nomeCenario}” foi duplicado no servidor.`);
       },
@@ -246,20 +203,11 @@ export class App implements OnInit {
   }
 
   private excluirCenario(cenario: CenarioAnalitico): void {
-    if (!this.idsCenariosPersistidos.has(cenario.id)) {
-      this.cenarios.update((atuais) =>
-        atuais.filter((atual) => atual.id !== cenario.id),
-      );
-      this.mensagemAcao.set(`“${cenario.nomeCenario}” removido desta sessão.`);
-      return;
-    }
-
     if (!this.iniciarOperacao(cenario.id)) {
       return;
     }
     this.cenariosService.excluir(cenario.id).subscribe({
       next: () => {
-        this.idsCenariosPersistidos.delete(cenario.id);
         this.cenarios.update((atuais) =>
           atuais.filter((atual) => atual.id !== cenario.id),
         );

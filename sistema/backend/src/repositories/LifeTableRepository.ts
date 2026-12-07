@@ -17,16 +17,18 @@ export class LifeTableRepository {
         this.db = DatabaseConnection.getInstance().getClient();
     }
 
-    public async findAllFromTable(dynamicTableName: string): Promise<any[]> {
+    public async findAllFromTable(tableName: string): Promise<LifeTableRow[]> {
         const { data, error } = await this.db
-            .from(dynamicTableName)
-            .select('*');
+            .from(this.tableName)
+            .select('*')
+            .eq('name', tableName)
+            .order('age', { ascending: true });
 
         if (error) {
             throw new Error(`Erro no Supabase: ${error.message}`);
         }
 
-        return data || [];
+        return (data as LifeTableRow[]) || [];
     }
 
     public async findByTableName(name: string): Promise<LifeTableRow[]> {

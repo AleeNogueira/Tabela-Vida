@@ -3,6 +3,7 @@ import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model
 import { computeMeanLifeTable } from './life-table.math';
 
 @Component({
+  standalone: true,
   imports: [],
   selector: 'app-tabela-media-component',
   templateUrl: './tabela-media-component.html',

@@ -1,0 +1,120 @@
+<section class="ranking-page" aria-labelledby="ranking-title">
+  <header class="ranking-heading">
+    <div>
+      <span class="eyebrow">ABA 7 · PRIORIZAÇÃO DO MANEJO</span>
+      <h2 id="ranking-title">Ranking de Criticidade dos Estágios</h2>
+      <p>Classificação de cada transição imatura pelo impacto estimado sobre a mortalidade total.</p>
+    </div>
+  </header>
+
+  <section class="criterion-picker" aria-label="Selecione a metodologia de classificação">
+    <h3>Critério metodológico</h3>
+    <div class="criterion-grid">
+      <button type="button" class="criterion-card" [class.selected-criterion]="criterio() === 'podoler-rogers'" [attr.aria-pressed]="criterio() === 'podoler-rogers'" (click)="selectCriterion('podoler-rogers')"><strong>Podoler &amp; Rogers + Varley &amp; Gradwell</strong><span>bᵢ para ordenar; |r| para desempatar e verificar associação.</span></button>
+      <button type="button" class="criterion-card" [class.selected-criterion]="criterio() === 'mi'" [attr.aria-pressed]="criterio() === 'mi'" (click)="selectCriterion('mi')"><strong>Maior mortalidade indispensável</strong><span>MIₓ: adultos potenciais atribuídos à mortalidade da fase.</span></button>
+      <button type="button" class="criterion-card" [class.selected-criterion]="criterio() === 'potential'" [attr.aria-pressed]="criterio() === 'potential'" (click)="selectCriterion('potential')"><strong>Potencial de aumento populacional</strong><span>1/Sₓ: multiplicador potencial; qₓ indica a mortalidade observada.</span></button>
+      <button type="button" class="criterion-card" [class.selected-criterion]="criterio() === 'r2-f'" [attr.aria-pressed]="criterio() === 'r2-f'" (click)="selectCriterion('r2-f')"><strong>Maior R² + F da ANOVA</strong><span>R² ordena; F desempata a força estatística da regressão.</span></button>
+    </div>
+  </section>
+
+  @if (resultado().incompleta) {
+    <p class="ranking-warning" role="status">
+      O ranking usa {{ resultado().n }} de {{ resultado().totalTalhoes }} talhões. Dados ausentes ou populações zero em qualquer transição não entram no cálculo.
+    </p>
+  }
+  @if (resultado().n < 2) {
+    <p class="ranking-warning" role="status">
+      Não há talhões completos suficientes para estimar a criticidade. Preencha todas as fases e mantenha populações positivas nas transições.
+    </p>
+  }
+
+  <section class="podium-section" aria-labelledby="podium-title">
+    <div class="section-heading">
+      <div><span class="eyebrow">DESTAQUES DO CENÁRIO</span><h3 id="podium-title">Pódio de criticidade</h3></div>
+      <span class="sample-note">n = {{ resultado().n }} talhões válidos</span>
+    </div>
+
+    @if (rankedStages().length === 0) {
+      <p class="empty-ranking">Cadastre ao menos duas fases para classificar os estágios imaturos.</p>
+    } @else {
+      <div class="podium-grid">
+        @for (lugar of [2, 1, 3]; track lugar) {
+          @if (rankedStages()[lugar - 1]; as stage) {
+            <article class="podium-card" [class.first-place]="lugar === 1" [class.second-place]="lugar === 2" [class.third-place]="lugar === 3">
+              <div class="medal">{{ lugar }}º</div>
+              <span class="place-label">{{ lugar === 1 ? '1º LUGAR' : lugar === 2 ? '2º LUGAR' : '3º LUGAR' }}</span>
+              <h4>{{ stage.fase }}</h4>
+              <strong class="criticality-score">{{ formatarPercentual(stage.indiceCriticidade) }}</strong>
+              <span class="score-label">índice relativo de criticidade</span>
+              <p>{{ justificativaPodio(stage) }}</p>
+              <p class="mip-recommendation">{{ stage.recomendacaoMip }}</p>
+              <small>bᵢ {{ formatar(stage.bi, 4) }} · R² {{ formatar(stage.r2) }} · r {{ formatar(stage.r) }}</small>
+            </article>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  <section class="ranking-table-card" aria-labelledby="hierarchy-title">
+    <div class="table-heading">
+      <div><span class="eyebrow">VISÃO EXECUTIVA</span><h3 id="hierarchy-title">Classificação hierárquica completa</h3></div>
+      <span class="criterion-summary">Ordenado por {{ rotuloCriterio() }}</span>
+    </div>
+    @if (rankedStages().length === 0) {
+      <p class="empty-ranking">A tabela será preenchida quando houver pelo menos duas fases cadastradas.</p>
+    } @else {
+      <div class="ranking-scroll">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th scope="col">Posição</th>
+              <th scope="col">Estágio</th>
+              <th scope="col">Índice</th>
+              <th scope="col">L̄ₓ</th>
+              <th scope="col">d̄ₓ</th>
+              <th scope="col">q̄ₓ</th>
+              <th scope="col">MĪₓ</th>
+              <th scope="col">S̄ₓ</th>
+              <th scope="col">1/S̄ₓ</th>
+              <th scope="col">k̄ₓ</th>
+              <th scope="col">bᵢ</th>
+              <th scope="col">Participação bᵢ</th>
+              <th scope="col">r</th>
+              <th scope="col">R²</th>
+              <th scope="col">F</th>
+              <th scope="col">p</th>
+              <th scope="col">n</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (stage of rankedStages(); track stage.fase) {
+              <tr [class.top-ranked]="stage.posicao === 1">
+                <td><span class="rank-number">{{ stage.posicao }}º</span></td>
+                <th scope="row">{{ stage.fase }} @if (stage.posicao === 1) { <span class="critical-badge">MAIOR CRITICIDADE</span> }</th>
+                <td><div class="index-cell"><span>{{ formatarPercentual(stage.indiceCriticidade) }}</span><span class="index-track"><span [style.width.%]="stage.indiceCriticidade"></span></span></div></td>
+                <td>{{ formatar(stage.lxMedio, 2) }}</td>
+                <td>{{ formatar(stage.dxMedio, 2) }}</td>
+                <td>{{ formatarPercentual(stage.qxMedio, 2) }}</td>
+                <td>{{ formatar(stage.miMedio, 2) }}</td>
+                <td>{{ formatarPercentual(stage.sxMedio === null ? null : stage.sxMedio * 100, 2) }}</td>
+                <td>{{ formatar(stage.potencialAumento, 3) }}×</td>
+                <td>{{ formatar(stage.kxMedio, 4) }}</td>
+                <td>{{ formatar(stage.bi, 4) }}</td>
+                <td>{{ formatarPercentual(stage.participacaoBi, 2) }}</td>
+                <td>{{ formatar(stage.r) }}</td>
+                <td>{{ formatar(stage.r2) }}</td>
+                <td>{{ formatar(stage.f) }}</td>
+                <td>{{ formatarP(stage.p) }}</td>
+                <td>{{ stage.n }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="method-note">
+        MIₓ = Lfinal × dₓ/Lₓ₊₁; Sₓ = Lₓ₊₁/Lₓ e 1/Sₓ estima o multiplicador se a mortalidade da transição fosse zerada. qₓ é a mortalidade aparente média. bᵢ é a inclinação de K total ~ kₓ; r, R², F e p descrevem essa associação. A recomendação de MIP prioriza amostragem e tomada de decisão, sem substituir avaliação de campo.
+      </p>
+    }
+  </section>
+</section>

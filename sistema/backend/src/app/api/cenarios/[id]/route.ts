@@ -1,25 +1,17 @@
-import { apiNoContent, apiResponse, optionsResponse, readJson } from '../../../../lib/api';
-import { getCenarioService } from '../../../../lib/services';
+import { optionsResponse } from '../../../../lib/api';
+import { appServer } from '@/AppServer';
 
 type RouteContext = { params: Promise<{ id: string }> };
-type ScenarioUpdate = { nomeCenario?: string; criadoPor?: string; criadoEm?: string; observacoes?: string };
+const controller = appServer.cenarios;
 
 export async function PUT(request: Request, { params }: RouteContext): Promise<Response> {
   const { id } = await params;
-  return apiResponse(async () => {
-    const cenario = await getCenarioService().atualizarCenario(id, await readJson<ScenarioUpdate>(request));
-    if (!cenario) throw Object.assign(new Error('Cenário não encontrado.'), { statusCode: 404 });
-    return cenario;
-  });
+  return controller.atualizar(id, request);
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext): Promise<Response> {
   const { id } = await params;
-  return apiNoContent(async () => {
-    if (!(await getCenarioService().excluirCenario(id))) {
-      throw Object.assign(new Error('Cenário não encontrado.'), { statusCode: 404 });
-    }
-  });
+  return controller.excluir(id);
 }
 
 export function OPTIONS(): Response {

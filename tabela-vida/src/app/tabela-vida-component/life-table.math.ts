@@ -134,6 +134,47 @@ export interface CriticalStageAnalysis {
   somaBi: number;
 }
 
+export type RankingCriterion = 'podoler-rogers' | 'mi' | 'potential' | 'r2-f';
+
+export interface CriticalityRankedStage {
+  posicao: number;
+  fase: string;
+  indiceCriticidade: number;
+  bi: number | null;
+  participacaoBi: number | null;
+  lxMedio: number | null;
+  dxMedio: number | null;
+  qxMedio: number | null;
+  miMedio: number | null;
+  sxMedio: number | null;
+  potencialAumento: number | null;
+  kxMedio: number | null;
+  r: number | null;
+  r2: number | null;
+  f: number | null;
+  p: number | null;
+  n: number;
+  justificativa: string;
+  recomendacaoMip: string;
+}
+
+export interface CriticalityRanking {
+  criterio: RankingCriterion;
+  n: number;
+  totalTalhoes: number;
+  incompleta: boolean;
+  estagios: CriticalityRankedStage[];
+}
+
+export interface CompleteAnalysisResponse {
+  tabelaMedia: TabelaVidaMedia;
+  matrizCorrelacao: CorrelationMatrix;
+  regressaoAnova: LinearRegressionAnova;
+  estagiosCriticos: Array<Pick<CriticalityRankedStage,
+    'fase' | 'lxMedio' | 'dxMedio' | 'qxMedio' | 'miMedio' | 'sxMedio' | 'potencialAumento' | 'kxMedio' | 'bi' | 'participacaoBi' | 'r' | 'r2' | 'f' | 'p' | 'n'>>;
+  n: number;
+}
+
 export type MeanLifeTableResponse = TabelaVidaMedia;
 
 function obterPopulacoes(coleta: ColetaCenario, talhao: TalhaoColeta): (number | null)[] {
@@ -568,4 +609,114 @@ export function computeCriticalStageAnalysis(coleta: ColetaCenario): CriticalSta
     null,
   );
   return { fases, talhoes, metricas, maiorInclinacao, somaBi };
+}
+
+const rotulosCriterio: Record<RankingCriterion, string> = {
+  'podoler-rogers': 'inclinação bᵢ de Podoler & Rogers, corroborada por |r| de Varley & Gradwell',
+  mi: 'mortalidade indispensável MIₓ',
+  potential: 'potencial de aumento 1/Sₓ',
+  'r2-f': 'R² da regressão, com F da ANOVA',
+};
+
+export function computeCriticalityRanking(
+  coleta: ColetaCenario,
+  criterio: RankingCriterion = 'podoler-rogers',
+): CriticalityRanking {
+  const analise = computeCriticalStageAnalysis(coleta);
+  const talhaoPorNumero = new Map(coleta.talhoes.map((talhao) => [talhao.numero, talhao]));
+  const camposValidos = analise.talhoes.flatMap((campo) => {
+    const talhao = talhaoPorNumero.get(campo.talhao);
+    if (!talhao) return [];
+    const populacoes = obterPopulacoes(coleta, talhao);
+    return populacoes.some((valor) => valor === null) ? [] : [{ populacoes: populacoes as number[] }];
+  });
+  const naoClassificados = analise.metricas.map((metrica, index) => {
+    const populacoesValidas = camposValidos.map(({ populacoes }) => populacoes);
+    const lxs = populacoesValidas.map((populacoes) => populacoes[index]);
+    const dxs = populacoesValidas.map((populacoes) => populacoes[index] - populacoes[index + 1]);
+    const qxs = populacoesValidas.map((populacoes) => populacoes[index] > 0
+      ? ((populacoes[index] - populacoes[index + 1]) / populacoes[index]) * 100
+      : null).filter((valor): valor is number => valor !== null);
+    const media = (valores: number[]) => valores.length
+      ? valores.reduce((soma, valor) => soma + valor, 0) / valores.length
+      : null;
+    const n = analise.talhoes.length;
+    const f = metrica.f;
+    const p = f === null || n < 3
+      ? null
+      : Number.isFinite(f) ? studentTwoTailedP(Math.sqrt(f), n - 2) : 0;
+    return {
+      fase: metrica.fase,
+      bi: metrica.bi,
+      participacaoBi: metrica.participacao,
+      lxMedio: media(lxs),
+      dxMedio: media(dxs),
+      qxMedio: media(qxs),
+      miMedio: media(populacoesValidas.map((populacoes) => {
+        const lx = populacoes[index];
+        const seguinte = populacoes[index + 1];
+        return lx > 0 && seguinte > 0 ? populacoes[populacoes.length - 1] * ((lx - seguinte) / seguinte) : 0;
+      })),
+      sxMedio: media(populacoesValidas.map((populacoes) => populacoes[index] > 0
+        ? populacoes[index + 1] / populacoes[index] : 0)),
+      potencialAumento: media(populacoesValidas.map((populacoes) => populacoes[index + 1] > 0
+        ? populacoes[index] / populacoes[index + 1] : Number.POSITIVE_INFINITY)),
+      kxMedio: media(metrica.valoresKx),
+      r: metrica.r,
+      r2: metrica.r2,
+      f,
+      p,
+      n,
+    };
+  });
+  const valorCriterio = (estagio: typeof naoClassificados[number]): number | null => {
+    switch (criterio) {
+      case 'podoler-rogers': return estagio.bi;
+      case 'mi': return estagio.miMedio;
+      case 'potential': return estagio.potencialAumento;
+      case 'r2-f': return estagio.r2;
+    }
+  };
+  const ordenados = [...naoClassificados].sort((a, b) => {
+    const valorA = valorCriterio(a);
+    const valorB = valorCriterio(b);
+    if (valorA === null && valorB === null) return analise.fases.indexOf(a.fase) - analise.fases.indexOf(b.fase);
+    if (valorA === null) return 1;
+    if (valorB === null) return -1;
+    const desempate = criterio === 'podoler-rogers'
+      ? (Math.abs(b.r ?? 0) - Math.abs(a.r ?? 0))
+      : criterio === 'r2-f' ? ((b.f ?? 0) - (a.f ?? 0)) : 0;
+    return valorB - valorA || desempate || analise.fases.indexOf(a.fase) - analise.fases.indexOf(b.fase);
+  });
+  const valoresOrdenados = ordenados.map(valorCriterio).filter((valor): valor is number => valor !== null);
+  const minimo = valoresOrdenados.length ? Math.min(...valoresOrdenados) : 0;
+  const maximo = valoresOrdenados.length ? Math.max(...valoresOrdenados) : 0;
+  const estagios = ordenados.map((estagio, index): CriticalityRankedStage => {
+    const valor = valorCriterio(estagio);
+    const indiceCriticidade = valor === null
+      ? 0
+      : maximo === minimo ? 100 : ((valor - minimo) / (maximo - minimo)) * 100;
+    const valorTexto = valor === null ? 'sem estimativa disponível' : formatarValorRanking(valor);
+    const justificativa = valor === null
+      ? 'Dados insuficientes para estimar ' + rotulosCriterio[criterio] + ' neste estágio.'
+      : index === 0
+        ? 'Maior valor de ' + rotulosCriterio[criterio] + ' entre os estágios avaliados (' + valorTexto + ').'
+        : (index + 1) + 'º lugar em ' + rotulosCriterio[criterio] + ' (' + valorTexto + '); índice relativo de '
+          + indiceCriticidade.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%.';
+    const recomendacaoMip = index === 0
+      ? `Priorize a amostragem e a tomada de decisão de MIP em ${estagio.fase}: este estágio lidera pelo critério selecionado (${valorTexto}). Confirme a tendência em novos talhões antes de intervir.`
+      : `Mantenha o monitoramento de ${estagio.fase}; sua prioridade relativa neste cenário é ${indiceCriticidade.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%.`;
+    return { ...estagio, posicao: index + 1, indiceCriticidade, justificativa, recomendacaoMip };
+  });
+  return {
+    criterio,
+    n: analise.talhoes.length,
+    totalTalhoes: coleta.talhoes.length,
+    incompleta: analise.talhoes.length < coleta.talhoes.length,
+    estagios,
+  };
+}
+
+function formatarValorRanking(valor: number): string {
+  return valor.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 }

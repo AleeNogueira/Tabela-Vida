@@ -1,15 +1,13 @@
-import { apiResponse, optionsResponse } from '../../../../../lib/api';
-import { getCenarioService } from '../../../../../lib/services';
+import { optionsResponse } from '../../../../../lib/api';
+import { appServer } from '@/AppServer';
+
+const controller = appServer.cenarios;
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(_request: Request, { params }: RouteContext): Promise<Response> {
   const { id } = await params;
-  return apiResponse(async () => {
-    const cenario = await getCenarioService().ativarCenario(id);
-    if (!cenario) throw Object.assign(new Error('Cenário não encontrado.'), { statusCode: 404 });
-    return cenario;
-  });
+  return controller.ativar(id);
 }
 
 export function OPTIONS(): Response {

@@ -1,13 +1,14 @@
-import { apiResponse, optionsResponse, readJson } from '../../../lib/api';
-import { getCenarioService } from '../../../lib/services';
-import type { CriarCenarioRequest } from '../../../services/CenarioService';
+import { optionsResponse } from '../../../lib/api';
+import { appServer } from '@/AppServer';
+
+const controller = appServer.cenarios;
 
 export function GET(): Promise<Response> {
-  return apiResponse(() => getCenarioService().listarCenarios());
+  return controller.listar();
 }
 
 export async function POST(request: Request): Promise<Response> {
-  return apiResponse(async () => getCenarioService().criarCenario(await readJson<CriarCenarioRequest>(request)), 201);
+  return controller.criar(request);
 }
 
 export function OPTIONS(): Response {

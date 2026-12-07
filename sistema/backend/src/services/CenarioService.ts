@@ -2,6 +2,7 @@ import { CatalogoService, CulturaAgricolaDto, PragaAgricolaDto } from './Catalog
 import { CenarioRepository } from '../repositories/CenarioRepository';
 import { ColetaRepository } from '../repositories/ColetaRepository';
 import { randomUUID } from 'crypto';
+import { ApiError } from '../middlewares/ApiError';
 
 export type ModoInicioCenario = 'experimental' | 'planilha_zerada';
 
@@ -75,18 +76,12 @@ export class CenarioService {
 
         const cultura = await this.catalogo.obterCultura(culturaId);
         if (!cultura) {
-            const error: any = new Error(`Cultura '${culturaId}' não encontrada.`);
-            error.statusCode = 404;
-            throw error;
+            throw new ApiError(`Cultura '${culturaId}' não encontrada.`, 404);
         }
 
         const praga = await this.catalogo.obterPragaDaCultura(culturaId, pragaId);
         if (!praga) {
-            const error: any = new Error(
-                `Praga '${pragaId}' não encontrada para a cultura '${culturaId}'.`
-            );
-            error.statusCode = 404;
-            throw error;
+            throw new ApiError(`Praga '${pragaId}' não encontrada para a cultura '${culturaId}'.`, 404);
         }
 
         const usuarioId = await this.repository.encontrarUsuarioIdPorNome(criadoPor);
@@ -112,9 +107,7 @@ export class CenarioService {
         await this.repository.desativarOutros();
         const cenarioAtivo = await this.repository.ativar(row.id);
         if (!cenarioAtivo) {
-            const error: any = new Error('O cenário foi criado, mas não foi possível ativá-lo.');
-            error.statusCode = 500;
-            throw error;
+            throw new ApiError('O cenário foi criado, mas não foi possível ativá-lo.', 500);
         }
 
         const quantidadeFases = praga.fasesCicloVida.length;
@@ -204,9 +197,7 @@ export class CenarioService {
             ? { ...pragaCatalogo, fasesCicloVida: coletaSalva.dados.fases.map((fase) => fase.nome) }
             : pragaCatalogo;
         if (!cultura || !praga) {
-            const error: any = new Error(`Catálogo associado ao cenário '${row.id}' não foi encontrado.`);
-            error.statusCode = 409;
-            throw error;
+            throw new ApiError(`Catálogo associado ao cenário '${row.id}' não foi encontrado.`, 409);
         }
         const quantidadeFases = praga.fasesCicloVida.length;
         const quantidadeTalhoes = coletaSalva?.dados.talhoes.length ?? row.num_talhoes;
@@ -276,9 +267,7 @@ export class CenarioService {
     }
 
     private badRequest(message: string): never {
-        const error: any = new Error(message);
-        error.statusCode = 400;
-        throw error;
+        throw new ApiError(message, 400);
     }
 
     private gerarId(culturaId: string, pragaId: string): string {

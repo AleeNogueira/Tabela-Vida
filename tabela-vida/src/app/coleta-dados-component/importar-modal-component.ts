@@ -8,6 +8,7 @@ import {
 } from './importacao-matriz';
 
 @Component({
+  standalone: true,
   selector: 'app-importar-modal-component',
   templateUrl: './importar-modal-component.html',
   styleUrl: './importar-modal-component.scss',

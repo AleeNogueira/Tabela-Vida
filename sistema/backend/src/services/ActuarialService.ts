@@ -1,5 +1,6 @@
 import { LifeTableRepository, LifeTableRow } from '../repositories/LifeTableRepository';
 import { LifeTableMathEngine } from '../domain/LifeTableMathEngine';
+import { ApiError } from '../middlewares/ApiError';
 
 export class ActuarialService {
     private repository: LifeTableRepository;
@@ -13,9 +14,7 @@ export class ActuarialService {
     public async getTable(tableName: string): Promise<LifeTableRow[]> {
         const rows = await this.repository.findAllFromTable(tableName);
         if (rows.length === 0) {
-            const error: any = new Error(`Tábua biométrica '${tableName}' não encontrada.`);
-            error.statusCode = 404;
-            throw error;
+            throw new ApiError(`Tábua biométrica '${tableName}' não encontrada.`, 404);
         }
         return rows;
     }
@@ -23,18 +22,14 @@ export class ActuarialService {
     public async getLifeTable(tableName: string): Promise<LifeTableRow[]> {
         const rows = await this.repository.findAllFromTable(tableName);
         if (rows.length === 0) {
-            const error: any = new Error(`Tábua biométrica '${tableName}' não encontrada.`);
-            error.statusCode = 404;
-            throw error;
+            throw new ApiError(`Tábua biométrica '${tableName}' não encontrada.`, 404);
         }
         return rows;
     }
 
     public async createLifeTableEntries(rows: LifeTableRow[]): Promise<LifeTableRow[]> {
         if (!rows || rows.length === 0) {
-            const error: any = new Error('Nenhum dado fornecido para importação.');
-            error.statusCode = 400;
-            throw error;
+            throw new ApiError('Nenhum dado fornecido para importação.', 400);
         }
         return await this.repository.insertBulk(rows);
     }

@@ -1,8 +1,10 @@
-import { apiResponse, optionsResponse } from '../../../../lib/api';
-import { getCatalogoService } from '../../../../lib/services';
+import { optionsResponse } from '../../../../lib/api';
+import { appServer } from '@/AppServer';
+
+const controller = appServer.catalogo;
 
 export function GET(): Promise<Response> {
-  return apiResponse(() => getCatalogoService().listarAreasUnirv());
+  return controller.areasExperimentais();
 }
 
 export function OPTIONS(): Response {

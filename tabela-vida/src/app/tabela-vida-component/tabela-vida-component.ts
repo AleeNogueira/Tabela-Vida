@@ -7,6 +7,7 @@ import {
 } from './tabela-vida.model';
 
 @Component({
+  standalone: true,
   imports: [DecimalPipe],
   selector: 'app-tabela-vida-component',
   templateUrl: './tabela-vida-component.html',

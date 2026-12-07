@@ -10,6 +10,7 @@ import type {
 } from './cenarios-analiticos.model';
 
 @Component({
+  standalone: true,
   imports: [],
   selector: 'app-cenarios-analiticos-component',
   templateUrl: './cenarios-analiticos-component.html',

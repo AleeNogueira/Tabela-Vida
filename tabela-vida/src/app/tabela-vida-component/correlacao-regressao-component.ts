@@ -3,6 +3,7 @@ import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model
 import { computeCorrelationMatrix, linearRegressionAnova } from './life-table.math';
 
 @Component({
+  standalone: true,
   selector: 'app-correlacao-regressao-component',
   templateUrl: './correlacao-regressao-component.html',
   styleUrl: './correlacao-regressao-component.scss',
@@ -21,7 +22,7 @@ export class CorrelacaoRegressaoComponent {
     this.faseSelecionada.set(fase);
   }
 
-  protected formatar(valor: number | null, casas = 3): string {
+  protected formatar(valor: number | null, casas = 4): string {
     return valor === null || !Number.isFinite(valor)
       ? '—'
       : valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });

@@ -55,6 +55,7 @@ interface ScatterPlot {
 }
 
 @Component({
+  standalone: true,
   selector: 'app-graficos-estagio-critico-component',
   templateUrl: './graficos-estagio-critico-component.html',
   styleUrl: './graficos-estagio-critico-component.scss',

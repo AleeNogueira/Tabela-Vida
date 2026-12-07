@@ -11,8 +11,10 @@ import { TabelaMediaComponent } from '../tabela-vida-component/tabela-media-comp
 import { MatrizKComponent } from '../tabela-vida-component/matriz-k-component';
 import { CorrelacaoRegressaoComponent } from '../tabela-vida-component/correlacao-regressao-component';
 import { GraficosEstagioCriticoComponent } from '../tabela-vida-component/graficos-estagio-critico-component';
+import { RankingCriticidadeComponent } from '../tabela-vida-component/ranking-criticidade-component';
 
-@Component({ imports: [DecimalPipe, MapaColetaComponent, ImportarModalComponent, TabelaVidaComponent, TabelaMediaComponent, MatrizKComponent, CorrelacaoRegressaoComponent, GraficosEstagioCriticoComponent], selector: 'app-coleta-dados-component', templateUrl: './coleta-dados-component.html', styleUrl: './coleta-dados-component.scss' })
+@Component({
+  standalone: true, imports: [DecimalPipe, MapaColetaComponent, ImportarModalComponent, TabelaVidaComponent, TabelaMediaComponent, MatrizKComponent, CorrelacaoRegressaoComponent, GraficosEstagioCriticoComponent, RankingCriticidadeComponent], selector: 'app-coleta-dados-component', templateUrl: './coleta-dados-component.html', styleUrl: './coleta-dados-component.scss' })
 export class ColetaDadosComponent {
   readonly cenario = input.required<CenarioAnalitico>();
   readonly coleta = input.required<ColetaCenario>();
@@ -26,7 +28,7 @@ export class ColetaDadosComponent {
   protected readonly mensagem = signal<string | null>(null);
   protected readonly coordenadasAbertas = signal(false);
   protected readonly importacaoAberta = signal(false);
-  protected readonly abaAtiva = signal<'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos'>('coleta');
+  protected readonly abaAtiva = signal<'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos' | 'ranking'>('coleta');
   private readonly api = inject(CenariosAnaliticosService);
   private proximoIdFase = 1;
 
@@ -92,7 +94,7 @@ export class ColetaDadosComponent {
 
   protected selecionarTalhao(numero: number): void { this.talhaoSelecionado.set(numero); }
 
-  protected selecionarAba(aba: 'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos'): void {
+  protected selecionarAba(aba: 'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos' | 'ranking'): void {
     this.abaAtiva.set(aba);
   }
 

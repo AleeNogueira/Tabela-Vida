@@ -90,11 +90,125 @@ export interface LinearRegressionAnovaResult {
     n: number;
 }
 
+export interface CompleteStageAnalysis {
+    fase: string;
+    lxMedio: number | null;
+    dxMedio: number | null;
+    qxMedio: number | null;
+    miMedio: number | null;
+    sxMedio: number | null;
+    potencialAumento: number | null;
+    kxMedio: number | null;
+    bi: number | null;
+    participacaoBi: number | null;
+    r: number | null;
+    r2: number | null;
+    f: number | null;
+    p: number | null;
+    n: number;
+}
+
+export interface CompleteAnalysisResult {
+    tabelaMedia: MeanLifeTableResult;
+    matrizCorrelacao: CorrelationMatrixResult;
+    regressaoAnova: LinearRegressionAnovaResult;
+    estagiosCriticos: CompleteStageAnalysis[];
+    n: number;
+}
+
 interface CorrelationObservation {
     values: number[];
 }
 
 export class LifeTableMathEngine {
+    public computeCompleteAnalysis(talhoes: MeanLifeTableField[]): CompleteAnalysisResult {
+        const tabelaMedia = this.computeMeanLifeTable(talhoes);
+        const matrizCorrelacao = this.computeCorrelationMatrix(talhoes);
+        const regressaoAnova = this.linearRegressionAnova(talhoes);
+        const fases = talhoes[0].fases.slice(0, -1).map((fase) => fase.fase);
+        const observacoes = talhoes.flatMap((talhao) => {
+            const populacoes = talhao.fases.map((fase) => fase.lx);
+            if (populacoes.some((valor) => valor === null)) return [];
+            const valores = populacoes as number[];
+            const kx = valores.slice(0, -1).map((atual, index) => {
+                const seguinte = valores[index + 1];
+                return atual > 0 && seguinte > 0 ? Math.log10(atual) - Math.log10(seguinte) : null;
+            });
+            if (kx.some((valor) => valor === null)) return [];
+            const parciais = kx as number[];
+            return [{
+                talhao: talhao.talhao,
+                populacoes: valores,
+                kx: parciais,
+                kTotal: parciais.reduce((soma, valor) => soma + valor, 0),
+            }];
+        });
+        const n = observacoes.length;
+        const media = (valores: number[]) => valores.length
+            ? valores.reduce((soma, valor) => soma + valor, 0) / valores.length
+            : null;
+        const preliminares = fases.map((fase, index) => {
+            const xs = observacoes.map((observacao) => observacao.kx[index]);
+            const ys = observacoes.map((observacao) => observacao.kTotal);
+            const mediaX = media(xs);
+            const mediaY = media(ys);
+            const sxx = mediaX === null ? 0 : xs.reduce((soma, valor) => soma + (valor - mediaX) ** 2, 0);
+            const sxy = mediaX === null || mediaY === null ? 0 : xs.reduce(
+                (soma, valor, row) => soma + (valor - mediaX) * (ys[row] - mediaY),
+                0,
+            );
+            const bi = n >= 2 && sxx > 0 ? sxy / sxx : null;
+            const r = this.pearson(xs, ys);
+            const r2 = r === null ? null : r ** 2;
+            const gl = n - 2;
+            const f = r2 === null || gl < 1 ? null
+                : r2 === 1 ? Number.POSITIVE_INFINITY
+                    : (r2 / (1 - r2)) * gl;
+            const p = f === null ? null
+                : Number.isFinite(f) ? this.studentTwoTailedP(Math.sqrt(f), gl) : 0;
+            const populacoes = observacoes.map((observacao) => observacao.populacoes[index]);
+            const dxx = observacoes.map((observacao) => observacao.populacoes[index] - observacao.populacoes[index + 1]);
+            const qxx = observacoes.map((observacao) => observacao.populacoes[index] > 0
+                ? ((observacao.populacoes[index] - observacao.populacoes[index + 1]) / observacao.populacoes[index]) * 100
+                : null).filter((valor): valor is number => valor !== null);
+            const mix = observacoes.map((observacao) => {
+                const atual = observacao.populacoes[index];
+                const seguinte = observacao.populacoes[index + 1];
+                return atual > 0 && seguinte > 0
+                    ? observacao.populacoes[observacao.populacoes.length - 1] * (atual - seguinte) / seguinte
+                    : null;
+            }).filter((valor): valor is number => valor !== null);
+            const sobrevivencias = observacoes.map((observacao) => observacao.populacoes[index] > 0
+                ? observacao.populacoes[index + 1] / observacao.populacoes[index]
+                : null).filter((valor): valor is number => valor !== null);
+            const potencial = observacoes.map((observacao) => observacao.populacoes[index + 1] > 0
+                ? observacao.populacoes[index] / observacao.populacoes[index + 1]
+                : null).filter((valor): valor is number => valor !== null);
+            return {
+                fase,
+                lxMedio: media(populacoes),
+                dxMedio: media(dxx),
+                qxMedio: media(qxx),
+                miMedio: media(mix),
+                sxMedio: media(sobrevivencias),
+                potencialAumento: media(potencial),
+                kxMedio: media(xs),
+                bi,
+                r,
+                r2,
+                f,
+                p,
+                n,
+            };
+        });
+        const somaBi = preliminares.reduce((soma, estagio) => soma + (estagio.bi ?? 0), 0);
+        const estagiosCriticos = preliminares.map((estagio): CompleteStageAnalysis => ({
+            ...estagio,
+            participacaoBi: estagio.bi === null || somaBi === 0 ? null : estagio.bi / somaBi,
+        }));
+        return { tabelaMedia, matrizCorrelacao, regressaoAnova, estagiosCriticos, n };
+    }
+
     public linearRegressionAnova(talhoes: MeanLifeTableField[]): LinearRegressionAnovaResult {
         if (!Array.isArray(talhoes) || talhoes.length < 1) {
             throw new Error('Informe pelo menos um talhão para calcular a ANOVA da regressão.');

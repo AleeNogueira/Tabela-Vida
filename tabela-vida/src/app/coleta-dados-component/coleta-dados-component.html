@@ -52,6 +52,12 @@
         [attr.aria-current]="abaAtiva() === 'graficos' ? 'page' : null"
         (click)="selecionarAba('graficos')"
       >06 · Gráficos &amp; Estágio Crítico</button>
+      <button
+        type="button"
+        [class.selected]="abaAtiva() === 'ranking'"
+        [attr.aria-current]="abaAtiva() === 'ranking' ? 'page' : null"
+        (click)="selecionarAba('ranking')"
+      >07 · Ranking de Criticidade</button>
     </nav>
     @if (abaAtiva() === 'coleta') {
     <section class="phase-manager" aria-labelledby="phase-title">
@@ -144,8 +150,10 @@
         <app-matriz-k-component [coleta]="coleta" />
       } @else if (abaAtiva() === 'correlacao') {
         <app-correlacao-regressao-component [coleta]="coleta" />
-      } @else {
+      } @else if (abaAtiva() === 'graficos') {
         <app-graficos-estagio-critico-component [coleta]="coleta" />
+      } @else {
+        <app-ranking-criticidade-component [coleta]="coleta" />
       }
     }
   }

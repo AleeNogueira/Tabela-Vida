@@ -104,8 +104,8 @@
                     <tr>
                       <th scope="row">{{ linha.fonte }}</th>
                       <td>{{ linha.gl ?? '—' }}</td>
-                      <td>{{ formatar(linha.somaQuadrados, 5) }}</td>
-                      <td>{{ formatar(linha.quadradoMedio, 5) }}</td>
+                      <td>{{ formatar(linha.somaQuadrados, 4) }}</td>
+                      <td>{{ formatar(linha.quadradoMedio, 4) }}</td>
                       <td>{{ formatarT(linha.f) }}</td>
                       <td>{{ formatarP(linha.p) }}</td>
                     </tr>
@@ -124,12 +124,12 @@
                   @for (coeficiente of reg.coeficientes; track coeficiente.nome) {
                     <tr>
                       <th scope="row">{{ coeficiente.nome }}</th>
-                      <td>{{ formatar(coeficiente.valor, 5) }}</td>
-                      <td>{{ formatar(coeficiente.erroPadrao, 5) }}</td>
+                      <td>{{ formatar(coeficiente.valor, 4) }}</td>
+                      <td>{{ formatar(coeficiente.erroPadrao, 4) }}</td>
                       <td>{{ formatarT(coeficiente.t) }}</td>
                       <td>{{ formatarP(coeficiente.p) }}</td>
-                      <td>{{ formatar(coeficiente.limiteInferior, 5) }}</td>
-                      <td>{{ formatar(coeficiente.limiteSuperior, 5) }}</td>
+                      <td>{{ formatar(coeficiente.limiteInferior, 4) }}</td>
+                      <td>{{ formatar(coeficiente.limiteSuperior, 4) }}</td>
                     </tr>
                   }
                 </tbody>

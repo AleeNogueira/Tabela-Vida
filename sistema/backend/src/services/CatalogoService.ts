@@ -4,6 +4,7 @@ import {
     PragaRow,
     AreaUniRVRow,
 } from '../repositories/CatalogoRepository';
+import { ApiError } from '../middlewares/ApiError';
 
 export interface CulturaAgricolaDto {
     id: string;
@@ -57,9 +58,7 @@ export class CatalogoService {
     public async listarPragasDaCultura(culturaId: string): Promise<PragaAgricolaDto[]> {
         const cultura = await this.repository.encontrarCulturaPorId(culturaId);
         if (!cultura) {
-            const error: any = new Error(`Cultura '${culturaId}' não encontrada.`);
-            error.statusCode = 404;
-            throw error;
+            throw new ApiError(`Cultura '${culturaId}' não encontrada.`, 404);
         }
 
         const rows = await this.repository.listarPragasPorCultura(culturaId);

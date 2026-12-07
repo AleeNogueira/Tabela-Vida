@@ -19,6 +19,7 @@ import type {
 } from '../catalogo-culturas.service';
 
 @Component({
+  standalone: true,
   imports: [],
   selector: 'app-tela-inicial-selecao-component',
   templateUrl: './tela-inicial-selecao-component.html',

@@ -3,6 +3,7 @@ import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model
 import { computeKSummaryStats } from './life-table.math';
 
 @Component({
+  standalone: true,
   selector: 'app-matriz-k-component',
   templateUrl: './matriz-k-component.html',
   styleUrl: './matriz-k-component.scss',

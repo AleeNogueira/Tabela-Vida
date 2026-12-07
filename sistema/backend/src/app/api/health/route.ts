@@ -1,7 +1,7 @@
-import { optionsResponse } from '../../../lib/api';
+import { apiResponse, optionsResponse } from '../../../lib/api';
 
-export function GET(): Response {
-  return Response.json({ status: 'online', database: 'supabase' });
+export function GET(): Promise<Response> {
+  return apiResponse(async () => ({ status: 'online', database: 'supabase' }));
 }
 
 export function OPTIONS(): Response {

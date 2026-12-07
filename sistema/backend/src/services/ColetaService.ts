@@ -1,7 +1,8 @@
 import { CatalogoService } from './CatalogoService';
 import { CenarioRepository } from '../repositories/CenarioRepository';
 import { ColetaRepository } from '../repositories/ColetaRepository';
-import { LifeTableMathEngine, type CorrelationMatrixResult, type LinearRegressionAnovaResult, type MeanLifeTableResult } from '../domain/LifeTableMathEngine';
+import { LifeTableMathEngine, type CompleteAnalysisResult, type CorrelationMatrixResult, type LinearRegressionAnovaResult, type MeanLifeTableResult } from '../domain/LifeTableMathEngine';
+import { ApiError } from '../middlewares/ApiError';
 
 export interface FaseColetaDto {
     id: string;
@@ -120,6 +121,22 @@ export class ColetaService {
         return this.lifeTableMath.linearRegressionAnova(talhoes);
     }
 
+    public async obterAnaliseCompleta(cenarioId: string): Promise<CompleteAnalysisResult> {
+        const coleta = await this.obter(cenarioId);
+        const talhoes = coleta.talhoes.map((talhao) => ({
+            talhao: talhao.numero,
+            fases: coleta.fases.map((fase) => ({
+                fase: fase.nome,
+                lx: !talhao.pontos.length || talhao.pontos.some((ponto) =>
+                    ponto.contagens[fase.id] === null || ponto.contagens[fase.id] === undefined
+                )
+                    ? null
+                    : talhao.pontos.reduce((soma, ponto) => soma + (ponto.contagens[fase.id] ?? 0), 0),
+            })),
+        }));
+        return this.lifeTableMath.computeCompleteAnalysis(talhoes);
+    }
+
     public async moverRegiaoTalhao(cenarioId: string, talhaoNumero: number, latitude: number, longitude: number): Promise<ColetaCenarioDto> {
         if (!Number.isInteger(talhaoNumero) || talhaoNumero < 1) this.badRequest('O número do talhão é inválido.');
         this.validarCoordenada(latitude, -90, 90, 'latitude');
@@ -229,14 +246,10 @@ export class ColetaService {
     }
 
     private badRequest(mensagem: string): never {
-        const error: any = new Error(mensagem);
-        error.statusCode = 400;
-        throw error;
+        throw new ApiError(mensagem, 400);
     }
 
     private naoEncontrado(mensagem: string): never {
-        const error: any = new Error(mensagem);
-        error.statusCode = 404;
-        throw error;
+        throw new ApiError(mensagem, 404);
     }
 }

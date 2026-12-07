@@ -6,7 +6,8 @@ import type { AreaUniRV } from '../catalogo-culturas.service';
 import type { ColetaCenario } from '../coleta-dados-component/coleta-dados.model';
 import { CenariosAnaliticosService } from '../cenarios-analiticos-component/cenarios-analiticos.service';
 
-@Component({ imports: [DecimalPipe], selector: 'app-mapa-coleta-component', templateUrl: './mapa-coleta-component.html', styleUrl: './mapa-coleta-component.scss' })
+@Component({
+  standalone: true, imports: [DecimalPipe], selector: 'app-mapa-coleta-component', templateUrl: './mapa-coleta-component.html', styleUrl: './mapa-coleta-component.scss' })
 export class MapaColetaComponent implements AfterViewInit, OnDestroy {
   readonly coleta = input.required<ColetaCenario>();
   readonly cenarioId = input.required<string>();

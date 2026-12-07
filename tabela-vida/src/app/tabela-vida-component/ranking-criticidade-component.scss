@@ -1,0 +1,59 @@
+:host { display: block; }
+.ranking-page { padding: .9rem 0 1.5rem; color: #303129; }
+.ranking-heading, .section-heading, .table-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.eyebrow { color: #987446; font-size: .55rem; font-weight: 750; letter-spacing: .12em; }
+h2, h3, h4, p { margin: 0; }
+h2 { margin-top: .25rem; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+.ranking-heading p { margin-top: .25rem; color: #77766c; font-size: .66rem; }
+.criterion-picker { display: grid; gap: .38rem; margin-top: .75rem; }
+.criterion-picker h3 { color: #626258; font-size: .58rem; font-weight: 700; }
+.criterion-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.criterion-card { display: grid; align-content: start; gap: .32rem; min-height: 4.5rem; padding: .58rem .65rem; border: 1px solid #dedacf; border-radius: .38rem; background: #fffefa; color: #393a32; text-align: left; cursor: pointer; }
+.criterion-card strong { font-size: .58rem; line-height: 1.35; }
+.criterion-card span { color: #77766c; font-size: .52rem; line-height: 1.4; }
+.criterion-card:hover, .criterion-card:focus-visible { border-color: #b48a40; outline: 2px solid #b48a4033; }
+.criterion-card.selected-criterion { border-color: #b48a40; background: #fbf4e5; box-shadow: inset 0 0 0 1px #b48a4044; }
+.ranking-warning { margin: .7rem 0; padding: .58rem .7rem; border: 1px solid #ead9bd; border-radius: .35rem; background: #fbf3e5; color: #795b2f; font-size: .61rem; line-height: 1.5; }
+.podium-section { margin-top: .85rem; }
+.section-heading { align-items: flex-end; margin-bottom: .55rem; }
+.section-heading h3, .table-heading h3 { margin-top: .18rem; color: #414438; font-family: Georgia, serif; font-size: .9rem; font-weight: 650; }
+.sample-note, .criterion-summary { color: #838176; font-size: .55rem; }
+.podium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .6rem; }
+.podium-card { position: relative; display: grid; justify-items: center; gap: .3rem; min-height: 12.5rem; padding: .85rem .8rem .72rem; border: 1px solid #e2dfd5; border-top: 3px solid #b7b2a3; border-radius: .48rem; background: #fbfaf6; text-align: center; }
+.podium-card.first-place { min-height: 14rem; border-color: #d8c28f; border-top: 4px solid #b48a40; background: linear-gradient(160deg, #fbf5e8, #fffefa 76%); box-shadow: 0 5px 18px #8f74401a; }
+.podium-card.third-place { border-top-color: #a78367; }
+.medal { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid #d8d3c6; border-radius: 50%; background: #f0eee8; color: #646258; font-family: Georgia, serif; font-size: .78rem; font-weight: 700; }
+.first-place .medal { border-color: #c7a357; background: #f1e3bf; color: #735a2c; }
+.second-place .medal { border-color: #c8c8c1; background: #e9e9e4; color: #5e6059; }
+.third-place .medal { border-color: #cba98d; background: #efe1d5; color: #795a44; }
+.place-label { color: #827d6d; font-size: .48rem; font-weight: 800; letter-spacing: .1em; }
+.podium-card h4 { color: #3e4937; font-family: Georgia, serif; font-size: 1rem; font-weight: 650; }
+.criticality-score { color: #4d5b3f; font-family: Georgia, serif; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.first-place .criticality-score { color: #82602e; font-size: 1.75rem; }
+.score-label { color: #77766c; font-size: .52rem; }
+.podium-card p { max-width: 23rem; color: #77766c; font-size: .55rem; line-height: 1.45; }
+.podium-card p.mip-recommendation { padding: .38rem .45rem; border-radius: .28rem; background: #f2f0e8; color: #56584c; }
+.podium-card small { color: #6d6b60; font-size: .51rem; font-variant-numeric: tabular-nums; }
+.ranking-table-card { margin-top: .9rem; overflow: hidden; border: 1px solid #e2dfd5; border-radius: .45rem; background: #fbfaf6; }
+.table-heading { align-items: center; padding: .68rem .78rem; border-bottom: 1px solid #e8e5dc; }
+.ranking-scroll { overflow-x: auto; }
+.ranking-table { width: 100%; min-width: 75rem; border-collapse: separate; border-spacing: 0; background: #fffefa; font-size: .55rem; text-align: right; }
+.ranking-table th, .ranking-table td { padding: .5rem .52rem; border-right: 1px solid #eeece5; border-bottom: 1px solid #eeece5; white-space: nowrap; }
+.ranking-table thead th { background: #f4f2eb; color: #626258; font-weight: 700; }
+.ranking-table thead th:first-child, .ranking-table tbody th { text-align: left; }
+.ranking-table tbody th { color: #3c4034; font-weight: 650; }
+.ranking-table tbody td { color: #4e5048; font-variant-numeric: tabular-nums; }
+.ranking-table tbody tr.top-ranked th, .ranking-table tbody tr.top-ranked td { background: #fbf4e5; }
+.ranking-table tbody tr.top-ranked td { color: #72552b; font-weight: 650; }
+.rank-number { display: inline-grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; background: #efeee8; color: #66665c; font-weight: 750; }
+.top-ranked .rank-number { background: #f0e0b9; color: #74592c; }
+.critical-badge { display: inline-block; margin-left: .3rem; padding: .16rem .28rem; border-radius: 99px; background: #f1e3c3; color: #765b2d; font-size: .43rem; font-weight: 800; }
+.index-cell { display: inline-grid; gap: .18rem; min-width: 3.8rem; }
+.index-cell > span:first-child { color: inherit; }
+.index-track { display: block; width: 3.8rem; height: .2rem; overflow: hidden; border-radius: 99px; background: #eeece5; }
+.index-track span { display: block; height: 100%; border-radius: inherit; background: #849071; }
+.top-ranked .index-track span { background: #b48a40; }
+.method-note { padding: .58rem .7rem; color: #838176; font-size: .55rem; line-height: 1.5; }
+.empty-ranking { padding: .85rem; color: #838176; font-size: .6rem; }
+@media (max-width: 900px) { .criterion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ranking-heading { align-items: flex-start; flex-direction: column; } .criterion-grid { grid-template-columns: 1fr; } .podium-grid { grid-template-columns: 1fr; align-items: stretch; } .podium-card, .podium-card.first-place { min-height: auto; } .podium-card.first-place { order: -1; } .second-place { order: 0; } .third-place { order: 1; } .table-heading, .section-heading { align-items: flex-start; flex-direction: column; } }
