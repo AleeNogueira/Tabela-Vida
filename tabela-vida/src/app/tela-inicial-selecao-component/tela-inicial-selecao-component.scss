@@ -1032,6 +1032,20 @@
   align-items: center;
 }
 
+.completion-controls {
+  display: grid;
+  justify-items: end;
+  gap: 0.4rem;
+}
+
+.experimental-data-note {
+  max-width: 33rem;
+  color: #77766c;
+  font-size: 0.55rem;
+  line-height: 1.5;
+  text-align: right;
+}
+
 .completion-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1078,6 +1092,15 @@
 
   .completion-actions {
     justify-content: stretch;
+  }
+
+  .completion-controls {
+    justify-items: stretch;
+  }
+
+  .experimental-data-note {
+    max-width: none;
+    text-align: left;
   }
 
   .completion-actions > button {

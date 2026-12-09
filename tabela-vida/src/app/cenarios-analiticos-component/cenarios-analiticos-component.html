@@ -139,6 +139,8 @@
                   class="open-collection-button"
                   type="button"
                   (click)="emitirAcao('abrir-coleta', cenario)"
+                  [disabled]="cenario.catalogoCompleto === false"
+                  [title]="cenario.catalogoCompleto === false ? 'Não foi possível carregar o catálogo associado; a coleta permanece indisponível.' : ''"
                 >
                   Abrir Coleta <span aria-hidden="true">→</span>
                 </button>
@@ -150,6 +152,9 @@
                   [id]="'detalhes-' + cenario.id"
                   [attr.aria-label]="'Detalhes de ' + cenario.nomeCenario"
                 >
+                  @if (cenario.catalogoCompleto === false) {
+                    <p class="data-unavailable" role="status">Este cenário foi mantido na listagem, mas não foi possível carregar sua cultura e praga. Verifique os vínculos no catálogo antes de abrir a coleta.</p>
+                  }
                   <div class="metadata-grid">
                     <div class="metadata-card">
                       <span>RESPONSÁVEL</span>
@@ -381,6 +386,8 @@
                       class="open-collection-button"
                       type="button"
                       (click)="emitirAcao('abrir-coleta', cenario)"
+                      [disabled]="cenario.catalogoCompleto === false"
+                      [title]="cenario.catalogoCompleto === false ? 'Não foi possível carregar o catálogo associado; a coleta permanece indisponível.' : ''"
                     >
                       Abrir Coleta deste Cenário <span aria-hidden="true">→</span>
                     </button>

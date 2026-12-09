@@ -12,6 +12,7 @@ export interface CenarioAnalitico extends ConfiguracaoCenarioAnalitico {
   criadoEm: string;
   observacoes?: string;
   registrosLx: RegistroLx[];
+  catalogoCompleto?: boolean;
 }
 
 export type AcaoCenarioAnalitico = 'abrir-coleta' | 'duplicar' | 'excluir';

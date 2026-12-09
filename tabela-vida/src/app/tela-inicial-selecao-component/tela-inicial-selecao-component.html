@@ -405,23 +405,26 @@
         <button class="back-button" type="button" (click)="voltarParaPragas()">
           <span aria-hidden="true">←</span> Voltar para Pragas
         </button>
-        <div class="completion-actions">
-          <button
-            class="blank-button"
-            type="button"
-            [disabled]="!formularioValido()"
-            (click)="iniciarCenario('planilha_zerada')"
-          >
-            Iniciar com planilha zerada
-          </button>
-          <button
-            class="continue-button"
-            type="button"
-            [disabled]="!formularioValido()"
-            (click)="iniciarCenario('experimental')"
-          >
-            Iniciar com dados experimentais <span aria-hidden="true">→</span>
-          </button>
+        <div class="completion-controls">
+          <p class="experimental-data-note">O modo experimental usa contagens já salvas para a mesma cultura e praga, desde que haja dados completos nas dimensões selecionadas. As coordenadas não são copiadas.</p>
+          <div class="completion-actions">
+            <button
+              class="blank-button"
+              type="button"
+              [disabled]="!formularioValido()"
+              (click)="iniciarCenario('planilha_zerada')"
+            >
+              Iniciar com planilha zerada
+            </button>
+            <button
+              class="continue-button"
+              type="button"
+              [disabled]="!formularioValido()"
+              (click)="iniciarCenario('experimental')"
+            >
+              Iniciar com dados experimentais <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       }
     </footer>

@@ -39,19 +39,13 @@ export class MapaColetaComponent implements AfterViewInit, OnDestroy {
       const areas = this.areas();
       const coleta = this.coleta();
       const selecionado = this.talhaoSelecionado();
-      if (this.map && areas.length) this.desenhar(areas, coleta, selecionado);
+      if (this.map && (areas.length > 0 || coleta.talhoes.length > 0)) {
+        this.desenhar(areas, coleta, selecionado);
+      }
     });
   }
 
   ngAfterViewInit(): void {
-    this.catalogo.listarAreasUnirv().subscribe({
-      next: (areas) => { this.areas.set(areas); this.carregando.set(false); },
-      error: (erro: { error?: { message?: string } }) => {
-        this.carregando.set(false);
-        this.erro.set(erro.error?.message ?? 'Não foi possível carregar as áreas experimentais.');
-      },
-    });
-
     if (!this.mapContainer) return;
     this.map = L.map(this.mapContainer.nativeElement, { center: [-17.78, -50.98], zoom: 11, scrollWheelZoom: false });
     this.map.createPane('esriLabels');
@@ -74,8 +68,19 @@ export class MapaColetaComponent implements AfterViewInit, OnDestroy {
     this.map.on('click', (event: L.LeafletMouseEvent) => {
       if (this.modoMover()) this.moverTalhaoAtualParaPonto(event.latlng);
     });
-    if (this.areas().length) this.desenhar(this.areas(), this.coleta(), this.talhaoSelecionado());
     setTimeout(() => this.map?.invalidateSize(), 0);
+
+    this.catalogo.listarAreasUnirv().subscribe({
+      next: (areas) => {
+        this.areas.set(areas.filter((area) => Number.isFinite(area.latitude) && Number.isFinite(area.longitude)));
+        this.carregando.set(false);
+        setTimeout(() => this.map?.invalidateSize(), 0);
+      },
+      error: (erro: { error?: { message?: string } }) => {
+        this.carregando.set(false);
+        this.erro.set(erro.error?.message ?? 'Não foi possível carregar as áreas experimentais.');
+      },
+    });
   }
 
   ngOnDestroy(): void {

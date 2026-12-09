@@ -92,6 +92,31 @@ export class ColetaDadosComponent {
     this.mensagem.set(null);
   }
 
+  protected excluirTalhaoSelecionado(): void {
+    const dados = this.dados();
+    const numero = this.talhaoSelecionado();
+    if (!dados || dados.talhoes.length <= 1) {
+      this.mensagem.set('O cenário precisa manter pelo menos um talhão.');
+      return;
+    }
+    const talhao = dados.talhoes.find((item) => item.numero === numero);
+    if (!talhao) return;
+
+    const possuiDados = talhao.pontos.some((ponto) =>
+      ponto.latitude !== null || ponto.longitude !== null ||
+      Object.values(ponto.contagens).some((quantidade) => quantidade !== null && quantidade !== undefined),
+    );
+    const confirmacao = possuiDados
+      ? `Excluir o Talhão ${numero} e todas as suas contagens e coordenadas? Essa ação será aplicada ao servidor ao salvar a coleta.`
+      : `Excluir o Talhão ${numero}? Essa ação será aplicada ao servidor ao salvar a coleta.`;
+    if (!window.confirm(confirmacao)) return;
+
+    const talhoes = dados.talhoes.filter((item) => item.numero !== numero);
+    this.atualizarDados({ ...dados, talhoes });
+    this.talhaoSelecionado.set(talhoes[0].numero);
+    this.mensagem.set(`Talhão ${numero} removido. Salve a coleta para confirmar a exclusão no servidor.`);
+  }
+
   protected selecionarTalhao(numero: number): void { this.talhaoSelecionado.set(numero); }
 
   protected selecionarAba(aba: 'coleta' | 'tabela-vida' | 'tabela-media' | 'matriz-k' | 'correlacao' | 'graficos' | 'ranking'): void {

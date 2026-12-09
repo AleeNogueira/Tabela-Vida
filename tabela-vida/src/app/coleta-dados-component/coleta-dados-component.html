@@ -81,7 +81,10 @@
     <section class="field-section" aria-labelledby="field-title">
       <div class="section-heading field-heading">
         <div><span class="eyebrow">UNIDADE EXPERIMENTAL</span><h2 id="field-title">Talhões</h2></div>
-        <button class="add-field-button" type="button" (click)="adicionarTalhao()" [disabled]="coleta.talhoes.length >= 50">+ Novo Talhão</button>
+        <div class="field-actions">
+          <button class="delete-field-button" type="button" (click)="excluirTalhaoSelecionado()" [disabled]="coleta.talhoes.length <= 1" [attr.aria-label]="'Excluir Talhão ' + talhaoSelecionado()">Excluir Talhão {{ talhaoSelecionado() }}</button>
+          <button class="add-field-button" type="button" (click)="adicionarTalhao()" [disabled]="coleta.talhoes.length >= 50">+ Novo Talhão</button>
+        </div>
       </div>
       <div class="field-tabs" role="tablist" aria-label="Selecionar talhão">
         @for (talhao of coleta.talhoes; track talhao.numero) {

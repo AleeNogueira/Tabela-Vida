@@ -192,7 +192,7 @@ export class App implements OnInit {
     this.cenariosService.duplicar(cenario.id).subscribe({
       next: (copia) => {
         this.cenarios.update((atuais) => [{ ...copia, ativo: false }, ...atuais]);
-        this.finalizarOperacao(`“${cenario.nomeCenario}” foi duplicado no servidor.`);
+        this.finalizarOperacao(`“${copia.nomeCenario}” foi criada como cópia de “${cenario.nomeCenario}”.`);
       },
       error: (erro: unknown) => {
         this.finalizarOperacao(

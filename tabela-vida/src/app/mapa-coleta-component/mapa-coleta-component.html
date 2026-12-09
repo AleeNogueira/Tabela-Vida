@@ -4,7 +4,7 @@
     <div class="map-actions">
       <button type="button" (click)="enquadrarTalhaoAtual()">Talhão selecionado</button>
       <button type="button" (click)="enquadrarTodosTalhoes()">Todos os Talhões</button>
-      <button type="button" (click)="enquadrarAreas()">Ver 4 Áreas UniRV</button>
+      <button type="button" (click)="enquadrarAreas()">Ver {{ areas().length }} áreas UniRV</button>
       <div class="layer-switch" role="group" aria-label="Camada do mapa">
         <button type="button" [class.active]="camadaMapa() === 'satelite'" (click)="alternarCamada('satelite')">Satélite</button>
         <button type="button" [class.active]="camadaMapa() === 'ruas'" (click)="alternarCamada('ruas')">Ruas</button>
@@ -14,9 +14,11 @@
 
   @if (carregando()) {
     <p class="map-status" role="status">Carregando áreas experimentais…</p>
-  } @else if (erro(); as texto) {
+  }
+  @if (erro(); as texto) {
     <p class="map-error" role="alert">{{ texto }}</p>
-  } @else {
+  }
+  @if (!carregando() && !erro()) {
     <div class="area-cards" aria-label="Áreas experimentais">
       @for (area of areas(); track area.id) {
         <article class="area-card" [class.area-selected]="areaAlocada(area.id)">
@@ -41,10 +43,10 @@
       @else { Modo de movimentação desligado. Clique no mapa para navegar sem mover o talhão. }
       <button type="button" (click)="alternarModoMover()" [disabled]="movendo()">{{ modoMover() ? 'Desativar modo mover' : 'Ativar modo mover' }}</button>
     </div>
-    @if (erroMovimento(); as erro) { <p class="map-error movement-error" role="alert">{{ erro }}</p> }
-    <div class="map-canvas-wrap" [class.mover-ativo]="modoMover()">
-      <div #mapContainer class="map-canvas" role="application" aria-label="Mapa interativo satelital das áreas experimentais UniRV e pontos de amostragem"></div>
-      <div class="map-legend"><span class="area-dot"></span> Áreas UniRV <span class="sample-dot"></span> Pontos amostrais <span class="selected-dot"></span> Talhão selecionado</div>
-    </div>
   }
+  @if (erroMovimento(); as erro) { <p class="map-error movement-error" role="alert">{{ erro }}</p> }
+  <div class="map-canvas-wrap" [class.mover-ativo]="modoMover()">
+    <div #mapContainer class="map-canvas" role="application" aria-label="Mapa interativo satelital das áreas experimentais UniRV e pontos de amostragem"></div>
+    <div class="map-legend"><span class="area-dot"></span> Áreas UniRV <span class="sample-dot"></span> Pontos amostrais <span class="selected-dot"></span> Talhão selecionado</div>
+  </div>
 </section>

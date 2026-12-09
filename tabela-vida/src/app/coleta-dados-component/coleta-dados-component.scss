@@ -30,7 +30,10 @@ h2 { margin-top: .2rem; font-family: Georgia, serif; font-size: 1rem; font-weigh
 .add-phase button { padding: .4rem .55rem; border: 1px solid #dedacf; border-radius: .32rem; background: #fffefa; color: #56564d; cursor: pointer; font: inherit; font-size: .6rem; }
 .add-phase button:disabled { cursor: not-allowed; opacity: .5; }
 .field-heading { margin-bottom: .5rem; }
+.field-actions { display: flex; align-items: center; gap: .4rem; }
 .add-field-button { padding: .42rem .65rem; }
+.delete-field-button { padding: .42rem .65rem; border: 1px solid #dfc9c0; border-radius: .38rem; background: #fff8f5; color: #8a493a; cursor: pointer; font: inherit; font-size: .66rem; font-weight: 650; }
+.delete-field-button:disabled { cursor: not-allowed; opacity: .5; }
 .field-tabs { display: flex; gap: .4rem; overflow-x: auto; padding: .15rem .05rem .35rem; }
 .field-tabs button { display: grid; flex: none; gap: .18rem; min-width: 7rem; padding: .5rem .65rem; border: 1px solid #e3dfd4; border-radius: .4rem; background: #fffefa; color: #56564d; cursor: pointer; text-align: left; }
 .field-tabs button.selected { border-color: #7e8469; background: #f0f2e9; color: #3e4937; box-shadow: inset 0 -2px #7e8469; }
@@ -59,7 +62,7 @@ h2 { margin-top: .2rem; font-family: Georgia, serif; font-size: 1rem; font-weigh
 .count-input { width: 3.2rem; padding: .34rem .3rem; border: 1px solid #e4e0d6; border-radius: .25rem; background: #fffefa; color: #37382f; font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
 .count-input:focus, .sample-column input:focus, .add-phase input:focus { outline: 2px solid #a4773e; outline-offset: 1px; }
 .matrix-note { margin-top: .55rem; color: #838176; font-size: .58rem; line-height: 1.5; }
-.back-button:focus-visible, .save-button:focus-visible, .add-field-button:focus-visible, .import-button:focus-visible, .coordinate-toggle:focus-visible, .phase-chip button:focus-visible, .field-tabs button:focus-visible, .add-phase button:focus-visible, .analysis-tabs button:focus-visible { outline: 2px solid #a4773e; outline-offset: 2px; }
+.back-button:focus-visible, .save-button:focus-visible, .add-field-button:focus-visible, .delete-field-button:focus-visible, .import-button:focus-visible, .coordinate-toggle:focus-visible, .phase-chip button:focus-visible, .field-tabs button:focus-visible, .add-phase button:focus-visible, .analysis-tabs button:focus-visible { outline: 2px solid #a4773e; outline-offset: 2px; }
 @media (max-width: 760px) {
   .collection-page { width: min(100% - 1rem, 88rem); padding-top: .65rem; }
   .collection-topbar, .phase-tools { align-items: flex-start; flex-direction: column; }
@@ -69,6 +72,7 @@ h2 { margin-top: .2rem; font-family: Georgia, serif; font-size: 1rem; font-weigh
   .add-phase { width: 100%; }
   .add-phase input { flex: 1; min-width: 0; }
   .section-heading { align-items: flex-start; }
+  .field-actions { flex-wrap: wrap; justify-content: flex-end; }
   .analysis-tabs { overflow-x: auto; }
   .analysis-tabs button { flex: none; }
   .section-hint { max-width: 10rem; text-align: right; }
